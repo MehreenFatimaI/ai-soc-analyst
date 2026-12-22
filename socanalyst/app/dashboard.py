@@ -125,9 +125,9 @@ class Dashboard:
     @staticmethod
     def _incident_overview(view: TriageView) -> None:
         st.subheader("Incidents, most severe first")
-        st.dataframe(view.incident_rows(), hide_index=True, use_container_width=True)
+        st.dataframe(view.incident_rows(), hide_index=True, width="stretch")
         with st.expander("Alerts by attack stage", expanded=True):
-            st.altair_chart(Dashboard._stage_chart(view.tactic_counts()), use_container_width=True)
+            st.altair_chart(Dashboard._stage_chart(view.tactic_counts()), width="stretch")
 
     @staticmethod
     def _stage_chart(counts: dict[str, int]) -> alt.Chart:
@@ -160,7 +160,7 @@ class Dashboard:
                 st.warning(f"Threat intel: {ip} is on the blocklist(s) {escape_markdown(lists)}.", icon="🚩")
             else:
                 st.caption(f"Threat intel: {ip} is a {reputation.category} address and is on no local blocklist.")
-        st.dataframe(view.alert_rows(incident), hide_index=True, use_container_width=True)
+        st.dataframe(view.alert_rows(incident), hide_index=True, width="stretch")
         with st.expander("Log evidence (secrets redacted)"):
             st.code(view.evidence(incident), language=None)
 

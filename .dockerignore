@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+.pytest_cache
+.ruff_cache
+.coverage
+**/__pycache__
+chroma_db
+guard_output
+tests
+eval
+docs
+deploy

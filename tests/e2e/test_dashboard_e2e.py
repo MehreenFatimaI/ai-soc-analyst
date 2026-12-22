@@ -28,8 +28,10 @@ def test_sample_log_shows_counts_and_most_severe_incident(dashboard: Page):
 
 
 def test_opening_another_incident(dashboard: Page):
-    dashboard.get_by_role("combobox", name="Open an incident").click()
-    dashboard.get_by_role("option").filter(has_text="INC-001").click()
+    picker = dashboard.get_by_role("combobox", name="Open an incident")
+    picker.click()
+    picker.fill("INC-001")
+    picker.press("Enter")
 
     expect(dashboard.get_by_role("heading", name="INC-001 · 203.0.113.7")).to_be_visible()
 
