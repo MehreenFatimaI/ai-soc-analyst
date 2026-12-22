@@ -67,6 +67,7 @@ python scripts/triage.py samples/attack_scenario.log
 python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
 streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
 python scripts/guard.py samples/attack_scenario.log      # approve blocks; add --watch for live logs
+python -m playwright install chromium && pytest -m e2e    # browser tests of the dashboard
 python scripts/evaluate.py                               # detection scores, no AI
 python scripts/evaluate.py --ai --report docs/EVALUATION.md
 ```
