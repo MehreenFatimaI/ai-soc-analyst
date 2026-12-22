@@ -27,3 +27,10 @@ def test_usermod_without_admin_group_is_fine():
 
 def test_sudo_rules_ignore_other_actions():
     assert not RootShellViaSudo().matches(auth(1, Action.LOGIN_FAILED, target="/bin/bash"))
+
+
+def test_alert_without_ip_names_the_user():
+    alerts = RootShellViaSudo().detect([auth(1, Action.SUDO, user="ali", ip=None, target="/bin/bash")])
+
+    assert alerts[0].reason == "A user opened a root shell through sudo: 1 line(s) from user ali"
+    assert alerts[0].users == ("ali",)

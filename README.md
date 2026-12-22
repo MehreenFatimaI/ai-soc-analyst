@@ -22,6 +22,9 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 | D10 | Root shell opened with sudo | Medium | T1548.003 |
 | D11 | Local account created or made admin | High | T1136.001 |
 
+- Correlation: alerts that share a source IP, or a sudo alert by a user who just logged in through a
+  suspicious login, are joined into one incident. Each incident lists its ATT&CK tactics in kill-chain order
+  and becomes CRITICAL when a high-severity alert spans three or more tactics.
 - Redactor, knowledge base and Gemini client carried over from Agent Black Box.
 
 ## Setup
@@ -32,6 +35,7 @@ uv pip install --python .venv -r requirements-dev.txt
 pytest
 python scripts/parse_logs.py samples/mixed_small.log
 python scripts/detect.py samples/attack_scenario.log
+python scripts/triage.py samples/attack_scenario.log
 ```
 
 On OneDrive folders set `UV_LINK_MODE=copy` before installing.

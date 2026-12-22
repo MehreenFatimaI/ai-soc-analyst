@@ -27,6 +27,7 @@ class DetectionRule(ABC):
             first_seen=min(times, default=None),
             last_seen=max(times, default=None),
             reason=reason,
+            users=tuple(sorted({event.user for event in events if event.user})),
         )
 
 
@@ -46,4 +47,6 @@ class EventRule(DetectionRule):
         return [self._alert(group, self._describe(ip, group)) for ip, group in groups.items()]
 
     def _describe(self, ip: str | None, group: list[LogEvent]) -> str:
-        return f"{self.reason}: {len(group)} line(s) from {ip or 'an unknown source'}"
+        users = sorted({event.user for event in group if event.user})
+        source = ip or (f"user {', '.join(users)}" if users else "an unknown source")
+        return f"{self.reason}: {len(group)} line(s) from {source}"

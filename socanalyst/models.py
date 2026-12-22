@@ -40,6 +40,7 @@ class Severity(IntEnum):
     LOW = 1
     MEDIUM = 2
     HIGH = 3
+    CRITICAL = 4
 
 
 @dataclass(frozen=True)
@@ -55,3 +56,19 @@ class Alert:
     first_seen: datetime | None
     last_seen: datetime | None
     reason: str
+    users: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Incident:
+    """Related alerts that together tell the story of one attack."""
+
+    incident_id: str
+    title: str
+    severity: Severity
+    src_ips: tuple[str, ...]
+    users: tuple[str, ...]
+    tactics: tuple[str, ...]
+    alerts: tuple[Alert, ...]
+    first_seen: datetime | None
+    last_seen: datetime | None
