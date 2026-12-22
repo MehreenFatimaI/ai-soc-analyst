@@ -1,0 +1,10 @@
+192.0.2.10 - - [22/Dec/2026:10:00:00 +0500] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0"
+192.0.2.10 - - [22/Dec/2026:10:00:02 +0500] "GET /products HTTP/1.1" 200 2048 "-" "Mozilla/5.0"
+203.0.113.7 - - [22/Dec/2026:10:15:32 +0500] "GET /products.php?id=1%27%20OR%201=1-- HTTP/1.1" 500 312 "-" "sqlmap/1.8#stable (https://sqlmap.org)"
+203.0.113.7 - - [22/Dec/2026:10:15:33 +0500] "GET /.env HTTP/1.1" 404 153 "-" "sqlmap/1.8#stable (https://sqlmap.org)"
+Dec 22 10:20:01 web01 sshd[811]: Failed password for root from 198.51.100.23 port 52144 ssh2
+Dec 22 10:20:02 web01 sshd[812]: Failed password for root from 198.51.100.23 port 52146 ssh2
+Dec 22 10:20:03 web01 sshd[813]: Invalid user oracle from 198.51.100.23 port 52150
+Dec 22 10:20:09 web01 sshd[820]: Accepted password for ali from 198.51.100.23 port 52190 ssh2
+Dec 22 10:21:15 web01 sudo:      ali : TTY=pts/0 ; PWD=/home/ali ; USER=root ; COMMAND=/bin/bash
+corrupted line from log rotation
