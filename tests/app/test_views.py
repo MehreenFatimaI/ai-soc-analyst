@@ -3,7 +3,7 @@ import pathlib
 import pytest
 
 from socanalyst.app.report import MarkdownReport
-from socanalyst.app.views import TriageView, escape_markdown, line_span
+from socanalyst.app.views import TriageView, escape_markdown, line_span, safe_markdown
 from socanalyst.pipeline import TriagePipeline
 from socanalyst.privacy import Redactor
 
@@ -85,3 +85,13 @@ def test_report_lists_incidents_without_ai(result):
     assert "## INC-002 [CRITICAL] 198.51.100.23" in text
     assert "- D9 Login succeeded after brute force (T1078), lines 26-34" in text
     assert text.count("_Not analysed by AI._") == 2
+
+
+def test_safe_markdown_keeps_formatting_but_no_links():
+    text = safe_markdown("**IP** `203.0.113.7`\n- [x](http://evil.test) ![i](a.png) <b>hi</b>")
+
+    assert text.startswith("**IP** `203.0.113.7`  \n- ")
+    assert r"\[x\]\(http:/" in text
+    assert "http://" not in text
+    assert r"\!\[i\]" in text
+    assert r"\<b\>" in text

@@ -38,3 +38,10 @@ def test_ai_panel_explains_how_to_turn_it_on(app):
 
     assert any("AI analyst is off" in info.value for info in app.info)
     assert not app.button
+
+
+def test_chat_tab_explains_how_to_turn_it_on(app):
+    app.run()
+
+    assert [tab.label for tab in app.tabs] == ["🚨 Incidents", "💬 Ask the log"]
+    assert any("Chat needs the AI analyst" in info.value for info in app.info)

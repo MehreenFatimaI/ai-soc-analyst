@@ -17,6 +17,15 @@ def escape_markdown(text: str) -> str:
     return _MARKDOWN_SPECIAL.sub(r"\\\1", text)
 
 
+_LINK_PARTS = re.compile(r"([\\\[\]()<>!$])")
+
+
+def safe_markdown(text: str) -> str:
+    """Keeps lists, bold and code, but log text inside can never become a link, image or HTML."""
+    text = _LINK_PARTS.sub(r"\\\1", text).replace("://", ":/\u200b/")
+    return text.replace("\n", "  \n")
+
+
 def line_span(numbers: tuple[int, ...]) -> str:
     return str(numbers[0]) if numbers[0] == numbers[-1] else f"{numbers[0]}-{numbers[-1]}"
 
