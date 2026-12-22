@@ -36,7 +36,7 @@ def test_starts_chat_with_rules_and_read_only_tools():
 
     assert model.system == SYSTEM_PROMPT
     assert [tool.__name__ for tool in model.tools] == [
-        "overview", "list_incidents", "get_incident", "search_events", "top_values", "get_lines",
+        "overview", "list_incidents", "get_incident", "search_events", "top_values", "get_lines", "check_ip",
     ]
 
 

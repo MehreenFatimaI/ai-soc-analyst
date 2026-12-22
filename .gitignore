@@ -5,3 +5,4 @@ __pycache__/
 *.db
 .env
 chroma_db/
+guard_output/

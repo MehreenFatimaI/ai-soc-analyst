@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 from socanalyst.chat import LogChat, LogTools
 from socanalyst.config import PROJECT_ROOT, Settings
+from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.llm import GeminiClient, LlmError
 from socanalyst.pipeline import TriagePipeline
 from socanalyst.privacy import Redactor
@@ -27,7 +28,9 @@ def main(args: list[str]) -> int:
         return 1
 
     result = TriagePipeline().run_file(args[0])
-    chat = LogChat(GeminiClient(settings.gemini_api_key, settings.gemini_model), LogTools(result, Redactor()))
+    reputation = IpReputationChecker(ThreatIntel.load(settings.threat_intel_dir))
+    model = GeminiClient(settings.gemini_api_key, settings.gemini_model)
+    chat = LogChat(model, LogTools(result, Redactor(), reputation))
     print(f"{len(result.events)} events, {len(result.incidents)} incident(s). Ask a question, or 'exit' to stop.")
     while True:
         question = input("\nYou: ").strip()

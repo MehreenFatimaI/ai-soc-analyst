@@ -37,6 +37,9 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   only through six read-only tools (overview, incidents, search, top values, line ranges), cites line numbers,
   sees redacted lines only, and declines questions that are not about the log. In the dashboard's
   "Ask the log" tab or with `python scripts/chat.py <log file>`.
+- IP reputation (offline): each source IP is classified (public, private, documentation, ...) and checked
+  against local blocklists in `threat_intel/`. Shown in the dashboard and available to the chat. No IP is
+  ever sent to an outside service.
 - Evaluation: 15 labelled synthetic scenarios in `eval/golden/` (benign traffic, tricky false-positive bait,
   slow scans, encoded payloads, two attackers at once, a prompt injection written into a log). Detection is
   scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
