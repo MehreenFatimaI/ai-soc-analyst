@@ -45,6 +45,11 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   automatically. Internal and allowlisted addresses are never proposed, and unsafe account names never reach a
   command. `python scripts/guard.py <log> --watch` follows a live log and asks again when an incident is new
   or escalates; the dashboard has a "Guard mode" tab.
+- MCP server: AI agents such as Claude Code can use the analyst's tools over the Model Context Protocol
+  (list and open logs, incidents, search, top values, line ranges, IP reputation, containment proposals and AI
+  analysis). Tools only read `.log`/`.txt` files inside one folder, are marked read-only, return redacted lines,
+  and containment is only proposed, never applied. Add it to Claude Code with
+  `claude mcp add ai-soc-analyst -- <python> scripts/mcp_server.py <log folder>`.
 - Evaluation: 15 labelled synthetic scenarios in `eval/golden/` (benign traffic, tricky false-positive bait,
   slow scans, encoded payloads, two attackers at once, a prompt injection written into a log). Detection is
   scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
