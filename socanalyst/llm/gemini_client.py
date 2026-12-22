@@ -1,3 +1,4 @@
+import importlib
 import time
 from collections.abc import Callable
 
@@ -6,13 +7,24 @@ from pydantic import BaseModel
 from socanalyst.llm.errors import LlmError, RateLimitError
 
 
+def network_errors() -> tuple[type[Exception], ...]:
+    """Connection failures from the HTTP library the Gemini SDK uses, whichever one is installed."""
+    found: list[type[Exception]] = [ConnectionError, TimeoutError]
+    for name in ("httpx", "httpx2"):
+        try:
+            found.append(importlib.import_module(name).TransportError)
+        except ImportError:
+            continue
+    return tuple(found)
+
+
 class GeminiClient:
-    """The only class that talks to the Gemini API. Retries rate limits and server errors with back-off."""
+    """The only class that talks to Gemini. Retries rate limits, server errors and dropped connections."""
 
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         attempts: int = 3,
         backoff_seconds: float = 4.0,
         sleep: Callable[[float], None] = time.sleep,
@@ -49,9 +61,14 @@ class GeminiClient:
     def call_with_retry(self, request: Callable):
         from google.genai import errors
 
+        dropped = network_errors()
         for attempt in range(1, self._attempts + 1):
             try:
                 return request()
+            except dropped as error:
+                if attempt == self._attempts:
+                    raise LlmError("Could not reach Gemini. Check the internet connection and try again.") from error
+                self._sleep(self._backoff_seconds * attempt)
             except errors.APIError as error:
                 retryable = error.code == 429 or (error.code or 0) >= 500
                 if not retryable or attempt == self._attempts:

@@ -10,13 +10,13 @@ from socanalyst.models import Incident
 class TechniqueNote(BaseModel):
     technique: str = Field(description="An ATT&CK technique id from the incident, such as T1110")
     explanation: str = Field(description="What the attacker did, in plain language, citing log line numbers")
-    reference: str = Field(description="Exactly one reference from the provided passages, or 'none'")
+    reference: str = Field(description="One name from the allowed references, such as 'Playbook PB-01', or 'none'")
 
 
 class ResponseAction(BaseModel):
     action: str = Field(description="One concrete step for the analyst, such as blocking an IP")
     priority: Literal["immediate", "soon", "later"]
-    reference: str = Field(description="Exactly one reference from the provided passages, or 'none'")
+    reference: str = Field(description="One name from the allowed references, such as 'Playbook PB-01', or 'none'")
 
 
 class IncidentAssessment(BaseModel):
