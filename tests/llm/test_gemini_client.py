@@ -50,3 +50,24 @@ def test_does_not_retry_client_errors(client, waits):
         client.call_with_retry(request)
     assert request.calls == 1
     assert waits == []
+
+
+def test_retries_dropped_connections(client, waits):
+    responses = [ConnectionError("reset"), "ok"]
+
+    def request():
+        result = responses.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    assert client.call_with_retry(request) == "ok"
+    assert waits == [1.0]
+
+
+def test_gives_a_clear_error_when_gemini_cannot_be_reached(client):
+    def request():
+        raise TimeoutError("timed out")
+
+    with pytest.raises(LlmError, match="Could not reach Gemini"):
+        client.call_with_retry(request)

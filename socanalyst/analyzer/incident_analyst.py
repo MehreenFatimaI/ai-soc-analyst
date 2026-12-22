@@ -53,12 +53,27 @@ class IncidentAnalyst:
         for _ in range(self._attempts):
             raw = self._model.generate_json(self._prompts.system, prompt + feedback, IncidentAssessment)
             try:
-                assessment = IncidentAssessment.model_validate_json(raw)
+                assessment = self._tidy_references(IncidentAssessment.model_validate_json(raw), references)
                 self._check(assessment, references, techniques)
                 return assessment
             except ValueError as error:
                 feedback = f"\n\nYour previous answer was rejected: {error}\nAnswer again with valid JSON only."
         raise AnalysisError("The AI analyst returned an invalid answer twice. Showing the rule findings only.")
+
+    @staticmethod
+    def _tidy_references(assessment: IncidentAssessment, references: set[str]) -> IncidentAssessment:
+        """Models sometimes copy the whole passage line; keep only the reference name it starts with."""
+
+        def tidy(reference: str) -> str:
+            text = reference.strip().lstrip("[")
+            return next((known for known in references if text.startswith(known)), reference)
+
+        return assessment.model_copy(
+            update={
+                "techniques": [n.model_copy(update={"reference": tidy(n.reference)}) for n in assessment.techniques],
+                "actions": [a.model_copy(update={"reference": tidy(a.reference)}) for a in assessment.actions],
+            }
+        )
 
     @staticmethod
     def _check(assessment: IncidentAssessment, references: set[str], techniques: set[str]) -> None:

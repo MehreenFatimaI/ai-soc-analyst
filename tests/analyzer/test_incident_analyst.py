@@ -140,3 +140,19 @@ def test_long_evidence_is_cut_with_a_note():
 
     assert "... 20 more lines not shown" in model.prompts[0]
     assert "line 41:" not in model.prompts[0]
+
+
+def test_reference_copied_with_passage_text_is_shortened_to_its_name():
+    copied = "[MITRE ATT&CK T1110] Brute Force: Adversaries guess passwords to gain access."
+
+    report = make_analyst(FakeModel(assessment_json(reference=copied))).analyse(make_incident(), EVENTS)
+
+    assert report.assessment.techniques[0].reference == "MITRE ATT&CK T1110"
+
+
+def test_prompt_lists_the_allowed_references():
+    model = FakeModel(assessment_json())
+
+    make_analyst(model).analyse(make_incident(), EVENTS)
+
+    assert "allowed references: MITRE ATT&CK T1110; Playbook PB-01" in model.prompts[0]

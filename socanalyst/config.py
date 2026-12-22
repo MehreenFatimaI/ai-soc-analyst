@@ -15,7 +15,7 @@ class Settings:
     def from_environment(cls) -> "Settings":
         return cls(
             gemini_api_key=os.environ.get("GEMINI_API_KEY", ""),
-            gemini_model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            gemini_model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             knowledge_dir=os.environ.get("KNOWLEDGE_DIR", os.path.join(PROJECT_ROOT, "knowledge_docs")),
             chroma_dir=os.environ.get("CHROMA_DIR", os.path.join(PROJECT_ROOT, "chroma_db")),
         )
