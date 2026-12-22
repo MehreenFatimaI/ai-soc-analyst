@@ -25,7 +25,11 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - Correlation: alerts that share a source IP, or a sudo alert by a user who just logged in through a
   suspicious login, are joined into one incident. Each incident lists its ATT&CK tactics in kill-chain order
   and becomes CRITICAL when a high-severity alert spans three or more tactics.
-- Redactor, knowledge base and Gemini client carried over from Agent Black Box.
+- AI analyst (Gemini): explains each incident in plain language, cites MITRE ATT&CK, OWASP and response
+  playbooks from `knowledge_docs/`, and recommends actions in priority order. Answers are validated: an
+  invalid answer is retried once, references must come from the retrieved passages, a high-severity incident
+  cannot be closed as a false positive by AI, and AI may lower the rule severity by one level at most.
+  Log lines are redacted and fenced off as data before they reach the model.
 
 ## Setup
 
@@ -36,6 +40,7 @@ pytest
 python scripts/parse_logs.py samples/mixed_small.log
 python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
+python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
 ```
 
 On OneDrive folders set `UV_LINK_MODE=copy` before installing.

@@ -1,0 +1,21 @@
+import os
+from dataclasses import dataclass
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+@dataclass(frozen=True)
+class Settings:
+    gemini_api_key: str
+    gemini_model: str
+    knowledge_dir: str
+    chroma_dir: str
+
+    @classmethod
+    def from_environment(cls) -> "Settings":
+        return cls(
+            gemini_api_key=os.environ.get("GEMINI_API_KEY", ""),
+            gemini_model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            knowledge_dir=os.environ.get("KNOWLEDGE_DIR", os.path.join(PROJECT_ROOT, "knowledge_docs")),
+            chroma_dir=os.environ.get("CHROMA_DIR", os.path.join(PROJECT_ROOT, "chroma_db")),
+        )
