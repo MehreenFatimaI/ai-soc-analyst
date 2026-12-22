@@ -4,7 +4,7 @@ services:
     image: ai-soc-analyst
     ports:
       - "8501:8501"
-    # GEMINI_API_KEY comes from your local .env file, which is never copied into the image.
+    # AI provider keys come from your local .env file, which is never copied into the image.
     env_file:
       - path: .env
         required: false

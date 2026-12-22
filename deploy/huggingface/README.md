@@ -12,7 +12,7 @@ short_description: Turns server logs into explained, prioritised security incide
 # AI SOC Analyst
 
 Upload a web access log or a Linux auth.log, or pick a synthetic sample, and see the attacks found in it,
-grouped into incidents and mapped to MITRE ATT&CK. Add `GEMINI_API_KEY` as a Space secret to turn on the AI
+grouped into incidents and mapped to MITRE ATT&CK. Add an AI provider key (Gemini, Groq, OpenAI or Claude) as a Space secret to turn on the AI
 analyst and the log chat.
 
 Only upload synthetic or anonymised logs to a public Space.

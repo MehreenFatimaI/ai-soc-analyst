@@ -29,5 +29,6 @@ def test_settings_read_the_environment(monkeypatch):
 
     settings = Settings.from_environment()
 
-    assert (settings.gemini_api_key, settings.gemini_model) == ("test-key", "gemini-test")
+    choice = settings.ai.find("gemini")
+    assert (choice.api_key, choice.model) == ("test-key", "gemini-test")
     assert settings.knowledge_dir.endswith("knowledge_docs")

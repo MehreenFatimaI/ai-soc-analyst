@@ -8,6 +8,8 @@ import urllib.request
 
 import pytest
 
+from socanalyst.llm import PROVIDERS
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -20,7 +22,7 @@ def _free_port() -> int:
 @pytest.fixture(scope="session")
 def dashboard_url():
     port = _free_port()
-    env = {**os.environ, "GEMINI_API_KEY": ""}
+    env = {**os.environ, **{provider.key_variable: "" for provider in PROVIDERS}}
     command = [sys.executable, "-m", "streamlit", "run", str(ROOT / "scripts" / "dashboard.py"),
                "--server.port", str(port), "--server.address", "127.0.0.1", "--server.headless", "true"]
     process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
