@@ -5,9 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from socanalyst.correlation import Correlator
-from socanalyst.detection import DetectionEngine
-from socanalyst.parsers import LogReader
+from socanalyst.pipeline import TriagePipeline
 
 
 def main(args: list[str]) -> int:
@@ -15,11 +13,9 @@ def main(args: list[str]) -> int:
         print(__doc__)
         return 2
 
-    result = LogReader().read_file(args[0])
-    alerts = DetectionEngine().run(result.events)
-    incidents = Correlator().run(alerts)
-    print(f"{len(result.events)} events -> {len(alerts)} alerts -> {len(incidents)} incident(s)\n")
-    for incident in incidents:
+    result = TriagePipeline().run_file(args[0])
+    print(f"{len(result.events)} events -> {len(result.alerts)} alerts -> {len(result.incidents)} incident(s)\n")
+    for incident in result.incidents:
         print(f"{incident.incident_id} [{incident.severity.name}] {incident.title}")
         for alert in incident.alerts:
             print(f"    {alert.rule_id:3} {alert.technique:10} {alert.title}: {alert.reason}")

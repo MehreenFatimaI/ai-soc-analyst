@@ -41,6 +41,10 @@ class KnowledgeBase:
             ],
         )
 
+    def get(self, reference: str) -> Passage | None:
+        result = self._collection.get(ids=[reference])
+        return Passage(**result["metadatas"][0]) if result["ids"] else None
+
     def search(self, query: str, top_k: int = 4) -> list[Passage]:
         if self.count() == 0:
             return []

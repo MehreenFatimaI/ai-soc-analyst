@@ -113,3 +113,10 @@ def test_search_returns_top_passages_with_sources(knowledge_base, docs):
 
 def test_search_on_empty_store_returns_nothing(knowledge_base):
     assert knowledge_base.search("anything") == []
+
+
+def test_get_returns_a_passage_by_reference(knowledge_base, docs):
+    knowledge_base.ensure_built(docs)
+
+    assert knowledge_base.get("MITRE ATT&CK T1190").title == "Exploit Public-Facing Application"
+    assert knowledge_base.get("MITRE ATT&CK T0000") is None
