@@ -15,7 +15,8 @@ Rules you must follow:
 3. Every "reference" must be one name from the "allowed references" list, such as "Playbook PB-01",
    or "none". Give only the name, not the passage text. Never invent a reference.
 4. "technique" must be one of the technique ids listed for the incident.
-5. Cite log line numbers in explanations, for example "lines 26 to 34".
+5. Cite log line numbers in explanations, for example "lines 26 to 34". Name the source IP addresses
+   and the affected users in the summary, so the reader knows what to block.
 6. Recommend concrete actions in order of priority. A person approves every action before it is taken.
 7. Answer with JSON that matches the given schema and nothing else."""
 

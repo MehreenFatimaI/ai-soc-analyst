@@ -1,0 +1,14 @@
+192.0.2.10 - - [22/Dec/2026:09:00:01 +0500] "GET / HTTP/1.1" 200 512 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"
+Dec 22 09:00:02 web01 sshd[1001]: Failed password for ali from 198.51.100.23 port 50000 ssh2
+Dec 22 09:00:03 web01 sshd[1002]: Failed password for ali from 198.51.100.23 port 50001 ssh2
+Dec 22 09:00:04 web01 sshd[1003]: Failed password for ali from 198.51.100.23 port 50002 ssh2
+Dec 22 09:00:05 web01 sshd[1004]: Failed password for ali from 198.51.100.23 port 50003 ssh2
+Dec 22 09:00:06 web01 sshd[1005]: Failed password for ali from 198.51.100.23 port 50004 ssh2
+Dec 22 09:00:07 web01 sshd[1006]: Failed password for ali from 198.51.100.23 port 50005 ssh2
+Dec 22 09:00:08 web01 sshd[1007]: Failed password for ali from 198.51.100.23 port 50006 ssh2
+Dec 22 09:00:09 web01 sshd[1008]: Failed password for ali from 198.51.100.23 port 50007 ssh2
+Dec 22 09:00:13 web01 sshd[1009]: Accepted password for ali from 198.51.100.23 port 50200 ssh2
+Dec 22 09:01:33 web01 sudo:      ali : TTY=pts/0 ; PWD=/home/ali ; USER=root ; COMMAND=/bin/bash
+Dec 22 09:02:03 web01 sudo:      ali : TTY=pts/0 ; PWD=/home/ali ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash support
+Dec 22 09:02:11 web01 sudo:      ali : TTY=pts/0 ; PWD=/home/ali ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo support
+Dec 22 09:17:11 web01 sshd[1010]: Accepted publickey for deploy from 10.0.0.4 port 40022 ssh2
