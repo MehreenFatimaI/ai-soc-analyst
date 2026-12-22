@@ -55,6 +55,10 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
   live Gemini. Latest results: [docs/EVALUATION.md](docs/EVALUATION.md).
 
+## Deployment
+
+Docker, Hugging Face Spaces and Streamlit Community Cloud: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Setup
 
 ```bash
