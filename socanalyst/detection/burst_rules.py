@@ -1,6 +1,7 @@
 from abc import abstractmethod
 from collections import Counter
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from datetime import timedelta
 
 from socanalyst.detection.base import DetectionRule
@@ -107,7 +108,8 @@ class LoginAfterBruteForce(DetectionRule):
                 recent = [f for f in failures if _gap(f, event) <= self._window]
                 if len(recent) >= self._threshold:
                     reason = f"Login as {event.user} from {event.src_ip} succeeded after {len(recent)} failed attempts"
-                    alerts.append(self._alert([*recent, event], reason))
+                    alert = self._alert([*recent, event], reason)
+                    alerts.append(replace(alert, users=(event.user,) if event.user else ()))
                 failures = []
         return alerts
 
