@@ -4,3 +4,4 @@ chromadb>=1.0
 # chromadb's built-in embedding model calls a tokenizers method removed in 0.23.
 tokenizers<0.23
 python-dotenv>=1.0
+streamlit>=1.40

@@ -30,6 +30,9 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   invalid answer is retried once, references must come from the retrieved passages, a high-severity incident
   cannot be closed as a false positive by AI, and AI may lower the rule severity by one level at most.
   Log lines are redacted and fenced off as data before they reach the model.
+- Dashboard (Streamlit): pick a sample or upload a log, see incidents most severe first, alerts by attack
+  stage, each incident's alerts and redacted log evidence, run the AI analyst on one incident, and download a
+  Markdown incident report. Log text is always shown literally, never as links or formatting.
 
 ## Setup
 
@@ -41,6 +44,7 @@ python scripts/parse_logs.py samples/mixed_small.log
 python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
 python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
+streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
 ```
 
 On OneDrive folders set `UV_LINK_MODE=copy` before installing.

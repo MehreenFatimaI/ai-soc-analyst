@@ -1,0 +1,181 @@
+import hashlib
+import os
+
+import altair as alt
+import streamlit as st
+from dotenv import load_dotenv
+
+from socanalyst.analyzer import AnalysisError, IncidentAnalyst, IncidentReport, PromptBuilder
+from socanalyst.app.report import MarkdownReport
+from socanalyst.app.views import TriageView, escape_markdown, severity_label
+from socanalyst.config import PROJECT_ROOT, Settings
+from socanalyst.knowledge import KnowledgeBase
+from socanalyst.llm import GeminiClient, LlmError
+from socanalyst.models import Incident
+from socanalyst.pipeline import TriagePipeline, TriageResult
+from socanalyst.privacy import Redactor
+
+SAMPLES_DIR = os.path.join(PROJECT_ROOT, "samples")
+UPLOAD = "Upload a log file"
+VERDICTS = {"true_positive": "Real attack", "false_positive": "False alarm", "needs_review": "Needs review"}
+PRIORITY_ICONS = {"immediate": "🔴 Now", "soon": "🟠 Soon", "later": "🔵 Later"}
+
+
+@st.cache_data(show_spinner="Reading the log...", max_entries=5)
+def run_triage(content: bytes) -> TriageResult:
+    return TriagePipeline().run_lines(content.decode("utf-8-sig", errors="replace").splitlines())
+
+
+@st.cache_resource(show_spinner="Loading the security knowledge base...")
+def load_analyst(api_key: str, model: str) -> IncidentAnalyst:
+    settings = Settings.from_environment()
+    knowledge = KnowledgeBase.open(settings.chroma_dir)
+    knowledge.ensure_built(settings.knowledge_dir)
+    return IncidentAnalyst(knowledge, GeminiClient(api_key, model), PromptBuilder(Redactor()))
+
+
+class Dashboard:
+    """The Streamlit page: pick a log, see its incidents, and ask the AI analyst about one."""
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+        self._redactor = Redactor()
+
+    def render(self) -> None:
+        st.set_page_config(page_title="AI SOC Analyst", page_icon="🛡️", layout="wide")
+        st.title("🛡️ AI SOC Analyst")
+        st.caption("Turns raw web and Linux login logs into a short list of explained, prioritised incidents.")
+
+        source, content = self._sidebar()
+        if content is None:
+            st.info("Choose a sample or upload a log file in the sidebar to start.")
+            return
+
+        result = run_triage(content)
+        view = TriageView(result, self._redactor)
+        self._overview(view)
+        if not result.incidents:
+            st.success("No attacks found in this log.")
+            return
+
+        digest = hashlib.sha256(content).hexdigest()[:16]
+        analyses = st.session_state.setdefault("analyses", {}).setdefault(digest, {})
+        incident = self._incident_picker(result.incidents)
+        self._incident_detail(view, incident)
+        self._ai_panel(incident, result, analyses)
+        st.download_button(
+            "Download incident report (Markdown)",
+            MarkdownReport().build(source, result, analyses),
+            file_name="incident_report.md",
+            mime="text/markdown",
+        )
+
+    def _sidebar(self) -> tuple[str, bytes | None]:
+        with st.sidebar:
+            st.header("Log source")
+            samples = sorted(name for name in os.listdir(SAMPLES_DIR) if name.endswith(".log"))
+            choice = st.radio("Source", [*samples, UPLOAD], label_visibility="collapsed")
+            content: bytes | None = None
+            if choice == UPLOAD:
+                upload = st.file_uploader("Web access log or Linux auth.log", type=["log", "txt"])
+                if upload:
+                    choice, content = upload.name, upload.getvalue()
+            else:
+                with open(os.path.join(SAMPLES_DIR, choice), "rb") as file:
+                    content = file.read()
+
+            st.divider()
+            st.header("AI analyst")
+            if self._settings.gemini_api_key:
+                st.success(f"Ready ({self._settings.gemini_model})")
+            else:
+                st.warning("Off: add GEMINI_API_KEY to the .env file to turn it on.")
+            st.caption("Logs stay on this computer. Only the redacted lines of an incident you analyse are sent.")
+        return choice, content
+
+    @staticmethod
+    def _overview(view: TriageView) -> None:
+        summary = view.summary()
+        columns = st.columns(5)
+        columns[0].metric("Log events", summary.events)
+        columns[1].metric("Unreadable lines", summary.skipped_lines)
+        columns[2].metric("Alerts", summary.alerts)
+        columns[3].metric("Incidents", summary.incidents)
+        columns[4].metric("Critical", summary.critical)
+
+        if summary.incidents:
+            st.subheader("Incidents, most severe first")
+            st.dataframe(view.incident_rows(), hide_index=True, use_container_width=True)
+            with st.expander("Alerts by attack stage", expanded=True):
+                st.altair_chart(Dashboard._stage_chart(view.tactic_counts()), use_container_width=True)
+
+    @staticmethod
+    def _stage_chart(counts: dict[str, int]) -> alt.Chart:
+        rows = [{"Stage": stage, "Alerts": count} for stage, count in counts.items()]
+        return (
+            alt.Chart(alt.Data(values=rows), height=40 + 28 * len(rows))
+            .mark_bar(color="#4f8cff")
+            .encode(
+                x=alt.X("Alerts:Q", axis=alt.Axis(tickMinStep=1)),
+                y=alt.Y("Stage:N", sort=list(counts), title=None),
+                tooltip=["Stage:N", "Alerts:Q"],
+            )
+        )
+
+    @staticmethod
+    def _incident_picker(incidents: list[Incident]) -> Incident:
+        st.divider()
+        labels = {f"{i.incident_id} · {severity_label(i.severity)} · {i.title}": i for i in incidents}
+        return labels[st.selectbox("Open an incident", list(labels))]
+
+    def _incident_detail(self, view: TriageView, incident: Incident) -> None:
+        source = ", ".join(incident.src_ips) or "user " + ", ".join(incident.users)
+        st.subheader(f"{incident.incident_id} · {escape_markdown(source)}")
+        st.markdown(f"**Severity:** {severity_label(incident.severity)}")
+        st.markdown("**Attack stages:** " + " → ".join(f"`{tactic}`" for tactic in incident.tactics))
+        st.dataframe(view.alert_rows(incident), hide_index=True, use_container_width=True)
+        with st.expander("Log evidence (secrets redacted)"):
+            st.code(view.evidence(incident), language=None)
+
+    def _ai_panel(self, incident: Incident, result: TriageResult, analyses: dict[str, IncidentReport]) -> None:
+        st.subheader("🤖 AI analysis")
+        if not self._settings.gemini_api_key:
+            st.info("The AI analyst is off. The rule findings above are complete without it.")
+            return
+
+        if st.button(f"Analyse {incident.incident_id} with AI", type="primary"):
+            analyst = load_analyst(self._settings.gemini_api_key, self._settings.gemini_model)
+            try:
+                with st.spinner("The AI analyst is reading the incident..."):
+                    analyses[incident.incident_id] = analyst.analyse(incident, result.events)
+            except (AnalysisError, LlmError) as error:
+                st.error(f"AI analysis unavailable: {error}")
+
+        report = analyses.get(incident.incident_id)
+        if report:
+            self._show_report(report)
+
+    @staticmethod
+    def _show_report(report: IncidentReport) -> None:
+        a = report.assessment
+        columns = st.columns(3)
+        columns[0].metric("Verdict", VERDICTS[a.verdict])
+        columns[1].metric("AI severity", a.severity.title())
+        columns[2].metric("Confidence", f"{a.confidence:.0%}")
+        st.markdown(escape_markdown(a.summary))
+
+        st.markdown("**What the attacker did**")
+        for note in a.techniques:
+            st.markdown(f"- **{note.technique}**: {escape_markdown(note.explanation)} _({note.reference})_")
+
+        st.markdown("**Recommended actions** (a person approves each one before it is taken)")
+        for x in a.actions:
+            st.markdown(f"- **{PRIORITY_ICONS[x.priority]}**: {escape_markdown(x.action)} _({x.reference})_")
+        with st.expander("References used"):
+            for passage in report.passages:
+                st.markdown(f"**{passage.reference}**: {passage.title} ([source]({passage.url}))")
+
+
+def main() -> None:
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
+    Dashboard(Settings.from_environment()).render()
