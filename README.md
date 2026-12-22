@@ -5,8 +5,24 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 
 ## Status
 
-Sprint 0: log parsing for nginx/Apache access logs and Linux authentication logs, plus the redactor,
-knowledge base and Gemini client carried over from Agent Black Box.
+- Log parsing for nginx/Apache access logs and Linux authentication logs.
+- Detection rules D1 to D11, each mapped to a MITRE ATT&CK technique:
+
+| Rule | Detects | Severity | ATT&CK |
+| --- | --- | --- | --- |
+| D1 | Brute-force login (5+ failures, gaps under 10 min) | Medium | T1110 |
+| D2 | SQL injection | High | T1190 |
+| D3 | Path traversal | High | T1190 |
+| D4 | Command injection | High | T1190 |
+| D5 | Cross-site scripting | Medium | T1190 |
+| D6 | Sensitive file probe (.env, .git, backups) | Medium | T1595.003 |
+| D7 | Attack tool user-agent (sqlmap, nikto, gobuster...) | Medium | T1595.002 |
+| D8 | Web directory scanning (20+ 4xx, gaps under 2 min) | Medium | T1595.003 |
+| D9 | Login succeeded after brute force | High | T1078 |
+| D10 | Root shell opened with sudo | Medium | T1548.003 |
+| D11 | Local account created or made admin | High | T1136.001 |
+
+- Redactor, knowledge base and Gemini client carried over from Agent Black Box.
 
 ## Setup
 
@@ -15,6 +31,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv -r requirements-dev.txt
 pytest
 python scripts/parse_logs.py samples/mixed_small.log
+python scripts/detect.py samples/attack_scenario.log
 ```
 
 On OneDrive folders set `UV_LINK_MODE=copy` before installing.
