@@ -10,10 +10,11 @@ from socanalyst.app.report import MarkdownReport
 from socanalyst.app.views import TriageView, escape_markdown, safe_markdown, severity_label
 from socanalyst.chat import LogChat, LogTools
 from socanalyst.config import PROJECT_ROOT, Settings
+from socanalyst.guard import BLOCK_IP, FORMATS, BlockPlanner, RuleExporter
 from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.knowledge import KnowledgeBase
 from socanalyst.llm import GeminiClient, LlmError
-from socanalyst.models import Incident
+from socanalyst.models import Incident, Severity
 from socanalyst.pipeline import TriagePipeline, TriageResult
 from socanalyst.privacy import Redactor
 
@@ -63,11 +64,13 @@ class Dashboard:
         view = TriageView(result, self._redactor)
         digest = hashlib.sha256(content).hexdigest()[:16]
         self._metrics(view)
-        incidents_tab, chat_tab = st.tabs(["🚨 Incidents", "💬 Ask the log"])
+        incidents_tab, chat_tab, guard_tab = st.tabs(["🚨 Incidents", "💬 Ask the log", "🛡️ Guard mode"])
         with incidents_tab:
             self._incidents(source, result, view, digest)
         with chat_tab:
             self._chat(result, digest)
+        with guard_tab:
+            self._guard(result)
 
     def _incidents(self, source: str, result: TriageResult, view: TriageView, digest: str) -> None:
         if not result.incidents:
@@ -231,6 +234,35 @@ class Dashboard:
                 return state["chat"].ask(question)
         except LlmError as error:
             return f"The analyst is unavailable: {error}"
+
+
+    def _guard(self, result: TriageResult) -> None:
+        st.caption("Guard mode proposes containment for serious incidents. Nothing is applied here: tick the "
+                   "actions you approve, download the rules, review them and apply them yourself.")
+        left, right = st.columns(2)
+        levels = [Severity.CRITICAL.name, Severity.HIGH.name, Severity.MEDIUM.name, Severity.LOW.name]
+        level = left.selectbox("Act on incidents of at least", levels, index=1)
+        format_name = right.selectbox("Rule format", FORMATS)
+        plan = BlockPlanner(self._reputation, Severity[level]).plan(result.incidents)
+        for note in plan.notes:
+            st.info(escape_markdown(note))
+        if not plan.actions:
+            st.success("Nothing to block at this level.")
+            return
+
+        approved = []
+        for action in plan.actions:
+            verb = "Block IP" if action.kind == BLOCK_IP else "Lock account"
+            label = f"{verb} {action.target} · {action.incident_id} [{action.severity}]"
+            if st.checkbox(escape_markdown(label), key=f"guard:{action.key}"):
+                approved.append(action)
+        if not approved:
+            st.caption("No action approved yet.")
+            return
+        rules = RuleExporter().export(approved, format_name)
+        st.code(rules, language="nginx" if format_name == "nginx" else "bash")
+        st.download_button("Download approved rules", rules,
+                           file_name="blocklist.conf" if format_name == "nginx" else "blocklist.sh")
 
 
 def main() -> None:

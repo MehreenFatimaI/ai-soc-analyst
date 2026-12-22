@@ -43,7 +43,7 @@ def test_ai_panel_explains_how_to_turn_it_on(app):
 def test_chat_tab_explains_how_to_turn_it_on(app):
     app.run()
 
-    assert [tab.label for tab in app.tabs] == ["🚨 Incidents", "💬 Ask the log"]
+    assert [tab.label for tab in app.tabs] == ["🚨 Incidents", "💬 Ask the log", "🛡️ Guard mode"]
     assert any("Chat needs the AI analyst" in info.value for info in app.info)
 
 
@@ -51,3 +51,15 @@ def test_incident_shows_threat_intel(app):
     app.run()
 
     assert any("198.51.100.23 is on the blocklist(s) ssh" in warning.value for warning in app.warning)
+
+
+def test_guard_tab_writes_only_approved_rules(app):
+    app.run()
+    assert not app.code or "iptables" not in app.code[-1].value
+
+    blocks = [box for box in app.checkbox if box.label.startswith("Block IP 198")]
+    blocks[0].check().run()
+
+    rules = app.code[-1].value
+    assert "iptables -I INPUT -s 198.51.100.23 -j DROP" in rules
+    assert "203.0.113.7" not in rules
