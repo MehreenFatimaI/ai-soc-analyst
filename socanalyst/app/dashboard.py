@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 
 from socanalyst.analyzer import AnalysisError, IncidentAnalyst, IncidentReport, PromptBuilder
 from socanalyst.app.report import MarkdownReport
-from socanalyst.app.views import TriageView, escape_markdown, severity_label
+from socanalyst.app.views import TriageView, escape_markdown, safe_markdown, severity_label
+from socanalyst.chat import LogChat, LogTools
 from socanalyst.config import PROJECT_ROOT, Settings
 from socanalyst.knowledge import KnowledgeBase
 from socanalyst.llm import GeminiClient, LlmError
@@ -53,12 +54,20 @@ class Dashboard:
 
         result = run_triage(content)
         view = TriageView(result, self._redactor)
-        self._overview(view)
+        digest = hashlib.sha256(content).hexdigest()[:16]
+        self._metrics(view)
+        incidents_tab, chat_tab = st.tabs(["🚨 Incidents", "💬 Ask the log"])
+        with incidents_tab:
+            self._incidents(source, result, view, digest)
+        with chat_tab:
+            self._chat(result, digest)
+
+    def _incidents(self, source: str, result: TriageResult, view: TriageView, digest: str) -> None:
         if not result.incidents:
             st.success("No attacks found in this log.")
             return
 
-        digest = hashlib.sha256(content).hexdigest()[:16]
+        self._incident_overview(view)
         analyses = st.session_state.setdefault("analyses", {}).setdefault(digest, {})
         incident = self._incident_picker(result.incidents)
         self._incident_detail(view, incident)
@@ -94,7 +103,7 @@ class Dashboard:
         return choice, content
 
     @staticmethod
-    def _overview(view: TriageView) -> None:
+    def _metrics(view: TriageView) -> None:
         summary = view.summary()
         columns = st.columns(5)
         columns[0].metric("Log events", summary.events)
@@ -103,11 +112,12 @@ class Dashboard:
         columns[3].metric("Incidents", summary.incidents)
         columns[4].metric("Critical", summary.critical)
 
-        if summary.incidents:
-            st.subheader("Incidents, most severe first")
-            st.dataframe(view.incident_rows(), hide_index=True, use_container_width=True)
-            with st.expander("Alerts by attack stage", expanded=True):
-                st.altair_chart(Dashboard._stage_chart(view.tactic_counts()), use_container_width=True)
+    @staticmethod
+    def _incident_overview(view: TriageView) -> None:
+        st.subheader("Incidents, most severe first")
+        st.dataframe(view.incident_rows(), hide_index=True, use_container_width=True)
+        with st.expander("Alerts by attack stage", expanded=True):
+            st.altair_chart(Dashboard._stage_chart(view.tactic_counts()), use_container_width=True)
 
     @staticmethod
     def _stage_chart(counts: dict[str, int]) -> alt.Chart:
@@ -174,6 +184,39 @@ class Dashboard:
         with st.expander("References used"):
             for passage in report.passages:
                 st.markdown(f"**{passage.reference}**: {passage.title} ([source]({passage.url}))")
+
+
+    def _chat(self, result: TriageResult, digest: str) -> None:
+        if not self._settings.gemini_api_key:
+            st.info("Chat needs the AI analyst. Add GEMINI_API_KEY to the .env file to turn it on.")
+            return
+
+        st.caption(
+            "Ask about this log in plain language, for example: Which IP failed to log in most often? "
+            "What did 203.0.113.7 do? Did anyone log in after failed attempts?"
+        )
+        state = st.session_state.setdefault("chats", {}).setdefault(digest, {"chat": None, "messages": []})
+        conversation = st.container()
+        question = st.chat_input("Ask about this log")
+        with conversation:
+            for role, text in state["messages"]:
+                st.chat_message(role).markdown(safe_markdown(text))
+            if question:
+                st.chat_message("user").markdown(safe_markdown(question))
+                answer = self._answer(question, result, state)
+                st.chat_message("assistant").markdown(safe_markdown(answer))
+                # Saved together, so a run cut short by a new question leaves no question without an answer.
+                state["messages"].extend([("user", question), ("assistant", answer)])
+
+    def _answer(self, question: str, result: TriageResult, state: dict) -> str:
+        try:
+            if state["chat"] is None:
+                model = GeminiClient(self._settings.gemini_api_key, self._settings.gemini_model)
+                state["chat"] = LogChat(model, LogTools(result, self._redactor))
+            with st.spinner("Searching the log..."):
+                return state["chat"].ask(question)
+        except LlmError as error:
+            return f"The analyst is unavailable: {error}"
 
 
 def main() -> None:

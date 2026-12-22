@@ -33,6 +33,10 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - Dashboard (Streamlit): pick a sample or upload a log, see incidents most severe first, alerts by attack
   stage, each incident's alerts and redacted log evidence, run the AI analyst on one incident, and download a
   Markdown incident report. Log text is always shown literally, never as links or formatting.
+- Log chat: ask about a log in plain language ("Which IP failed to log in most often?"). Gemini reads the log
+  only through six read-only tools (overview, incidents, search, top values, line ranges), cites line numbers,
+  sees redacted lines only, and declines questions that are not about the log. In the dashboard's
+  "Ask the log" tab or with `python scripts/chat.py <log file>`.
 
 ## Setup
 
