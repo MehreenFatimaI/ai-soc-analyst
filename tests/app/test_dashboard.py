@@ -3,13 +3,16 @@ import pathlib
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from socanalyst.llm import PROVIDERS
+
 SCRIPT = str(pathlib.Path(__file__).resolve().parents[2] / "scripts" / "dashboard.py")
 
 
 @pytest.fixture
 def app(monkeypatch):
     # An empty key that is already set is not replaced by a value from .env.
-    monkeypatch.setenv("GEMINI_API_KEY", "")
+    for provider in PROVIDERS:
+        monkeypatch.setenv(provider.key_variable, "")
     return AppTest.from_file(SCRIPT, default_timeout=120)
 
 
@@ -63,3 +66,15 @@ def test_guard_tab_writes_only_approved_rules(app):
     rules = app.code[-1].value
     assert "iptables -I INPUT -s 198.51.100.23 -j DROP" in rules
     assert "203.0.113.7" not in rules
+
+
+def test_model_picker_lists_only_providers_with_a_key(app, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-claude")
+    monkeypatch.setenv("LLM_PROVIDER", "claude")
+
+    app.run()
+
+    picker = next(box for box in app.sidebar.selectbox if box.label == "Model")
+    assert picker.options == ["Groq (openai/gpt-oss-120b)", "Anthropic Claude (claude-opus-5-6)"]
+    assert picker.value == "claude"

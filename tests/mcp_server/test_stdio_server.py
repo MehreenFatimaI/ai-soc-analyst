@@ -6,12 +6,14 @@ import anyio
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
+from socanalyst.llm import PROVIDERS
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 async def _talk_to_server() -> tuple[list[str], dict, dict]:
     params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "scripts" / "mcp_server.py")],
-                                   env={"GEMINI_API_KEY": ""}, cwd=str(ROOT))
+                                   env={provider.key_variable: "" for provider in PROVIDERS}, cwd=str(ROOT))
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         tools = sorted(tool.name for tool in (await session.list_tools()).tools)

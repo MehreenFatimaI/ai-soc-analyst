@@ -1,5 +1,7 @@
 pydantic>=2.7
 google-genai>=1.0
+openai>=3.0
+anthropic>=2.20
 chromadb>=1.0
 # chromadb's built-in embedding model calls a tokenizers method removed in 0.23.
 tokenizers<0.23

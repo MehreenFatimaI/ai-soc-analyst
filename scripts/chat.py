@@ -1,5 +1,5 @@
 """Ask questions about a log file in plain language. Usage: python scripts/chat.py <log file>
-Needs GEMINI_API_KEY in the environment or in a .env file. Type 'exit' or an empty line to stop."""
+Needs an AI provider key in .env (see SETUP.md). Type 'exit' or an empty line to stop."""
 
 import os
 import sys
@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from socanalyst.chat import LogChat, LogTools
 from socanalyst.config import PROJECT_ROOT, Settings
 from socanalyst.intel import IpReputationChecker, ThreatIntel
-from socanalyst.llm import GeminiClient, LlmError
+from socanalyst.llm import NO_KEY_MESSAGE, LlmError
 from socanalyst.pipeline import TriagePipeline
 from socanalyst.privacy import Redactor
 
@@ -23,15 +23,16 @@ def main(args: list[str]) -> int:
 
     load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     settings = Settings.from_environment()
-    if not settings.gemini_api_key:
-        print("GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.")
+    choice = settings.ai.default()
+    if choice is None:
+        print(NO_KEY_MESSAGE)
         return 1
 
     result = TriagePipeline().run_file(args[0])
     reputation = IpReputationChecker(ThreatIntel.load(settings.threat_intel_dir))
-    model = GeminiClient(settings.gemini_api_key, settings.gemini_model)
-    chat = LogChat(model, LogTools(result, Redactor(), reputation))
-    print(f"{len(result.events)} events, {len(result.incidents)} incident(s). Ask a question, or 'exit' to stop.")
+    chat = LogChat(choice.create(), LogTools(result, Redactor(), reputation))
+    print(f"{choice.label}: {len(result.events)} events, {len(result.incidents)} incident(s).")
+    print("Ask a question, or 'exit' to stop.")
     while True:
         question = input("\nYou: ").strip()
         if question.lower() in ("", "exit", "quit"):

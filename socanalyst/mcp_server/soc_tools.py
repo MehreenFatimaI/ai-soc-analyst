@@ -100,7 +100,7 @@ class SocTools:
         """Ask the AI analyst (Gemini) to explain one incident of the current log. Sends the redacted log lines
         of that incident to Gemini. Returns verdict, summary, techniques and recommended actions."""
         if self._analyst is None:
-            raise ValueError("The AI analyst is off: set GEMINI_API_KEY for this server.")
+            raise ValueError("The AI analyst is off: add an AI provider key to .env for this server.")
         result = self._require_result()
         incident = next((i for i in result.incidents if i.incident_id == incident_id.strip().upper()), None)
         if incident is None:

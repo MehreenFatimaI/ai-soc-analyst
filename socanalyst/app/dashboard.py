@@ -13,7 +13,7 @@ from socanalyst.config import PROJECT_ROOT, Settings
 from socanalyst.guard import BLOCK_IP, FORMATS, BlockPlanner, RuleExporter
 from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.knowledge import KnowledgeBase
-from socanalyst.llm import GeminiClient, LlmError
+from socanalyst.llm import LlmError, ModelChoice
 from socanalyst.models import Incident, Severity
 from socanalyst.pipeline import TriagePipeline, TriageResult
 from socanalyst.privacy import Redactor
@@ -30,11 +30,13 @@ def run_triage(content: bytes) -> TriageResult:
 
 
 @st.cache_resource(show_spinner="Loading the security knowledge base...")
-def load_analyst(api_key: str, model: str) -> IncidentAnalyst:
+def load_analyst(provider: str, model: str) -> IncidentAnalyst:
+    # Keyed by provider and model only, so the API key never becomes part of a cache key.
     settings = Settings.from_environment()
+    choice = settings.ai.find(provider)
     knowledge = KnowledgeBase.open(settings.chroma_dir)
     knowledge.ensure_built(settings.knowledge_dir)
-    return IncidentAnalyst(knowledge, GeminiClient(api_key, model), PromptBuilder(Redactor()))
+    return IncidentAnalyst(knowledge, choice.create(), PromptBuilder(Redactor()))
 
 
 @st.cache_resource
@@ -49,6 +51,7 @@ class Dashboard:
         self._settings = settings
         self._redactor = Redactor()
         self._reputation = load_reputation(settings.threat_intel_dir)
+        self._choice: ModelChoice | None = settings.ai.default()
 
     def render(self) -> None:
         st.set_page_config(page_title="AI SOC Analyst", page_icon="🛡️", layout="wide")
@@ -105,12 +108,20 @@ class Dashboard:
 
             st.divider()
             st.header("AI analyst")
-            if self._settings.gemini_api_key:
-                st.success(f"Ready ({self._settings.gemini_model})")
-            else:
-                st.warning("Off: add GEMINI_API_KEY to the .env file to turn it on.")
+            self._choice = self._pick_model()
             st.caption("Logs stay on this computer. Only the redacted lines of an incident you analyse are sent.")
         return choice, content
+
+    def _pick_model(self) -> ModelChoice | None:
+        catalog = self._settings.ai
+        if not catalog.enabled:
+            st.warning("Off: add GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY to the .env "
+                       "file to turn it on (see SETUP.md).")
+            return None
+        names = [choice.name for choice in catalog.choices]
+        picked = st.selectbox("Model", names, index=names.index(catalog.default().name),
+                              format_func=lambda name: catalog.find(name).label)
+        return catalog.find(picked)
 
     @staticmethod
     def _metrics(view: TriageView) -> None:
@@ -166,12 +177,12 @@ class Dashboard:
 
     def _ai_panel(self, incident: Incident, result: TriageResult, analyses: dict[str, IncidentReport]) -> None:
         st.subheader("🤖 AI analysis")
-        if not self._settings.gemini_api_key:
+        if self._choice is None:
             st.info("The AI analyst is off. The rule findings above are complete without it.")
             return
 
         if st.button(f"Analyse {incident.incident_id} with AI", type="primary"):
-            analyst = load_analyst(self._settings.gemini_api_key, self._settings.gemini_model)
+            analyst = load_analyst(self._choice.name, self._choice.model)
             try:
                 with st.spinner("The AI analyst is reading the incident..."):
                     analyses[incident.incident_id] = analyst.analyse(incident, result.events)
@@ -204,15 +215,16 @@ class Dashboard:
 
 
     def _chat(self, result: TriageResult, digest: str) -> None:
-        if not self._settings.gemini_api_key:
-            st.info("Chat needs the AI analyst. Add GEMINI_API_KEY to the .env file to turn it on.")
+        if self._choice is None:
+            st.info("Chat needs the AI analyst. Add an AI provider key to the .env file (see SETUP.md).")
             return
 
         st.caption(
             "Ask about this log in plain language, for example: Which IP failed to log in most often? "
             "What did 203.0.113.7 do? Did anyone log in after failed attempts?"
         )
-        state = st.session_state.setdefault("chats", {}).setdefault(digest, {"chat": None, "messages": []})
+        key = f"{digest}:{self._choice.name}"
+        state = st.session_state.setdefault("chats", {}).setdefault(key, {"chat": None, "messages": []})
         conversation = st.container()
         question = st.chat_input("Ask about this log")
         with conversation:
@@ -228,8 +240,7 @@ class Dashboard:
     def _answer(self, question: str, result: TriageResult, state: dict) -> str:
         try:
             if state["chat"] is None:
-                model = GeminiClient(self._settings.gemini_api_key, self._settings.gemini_model)
-                state["chat"] = LogChat(model, LogTools(result, self._redactor, self._reputation))
+                state["chat"] = LogChat(self._choice.create(), LogTools(result, self._redactor, self._reputation))
             with st.spinner("Searching the log..."):
                 return state["chat"].ask(question)
         except LlmError as error:

@@ -1,7 +1,7 @@
 """Triage a log file and ask the AI analyst to explain the most severe incidents.
 
 Usage: python scripts/analyse.py <log file> [number of incidents, default 3]
-Needs GEMINI_API_KEY in the environment or in a .env file.
+Needs an AI provider key (Gemini, Groq, OpenAI or Claude) in .env; LLM_PROVIDER picks one. See SETUP.md.
 """
 
 import os
@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from socanalyst.analyzer import AnalysisError, IncidentAnalyst, IncidentReport, PromptBuilder
 from socanalyst.config import Settings
 from socanalyst.knowledge import KnowledgeBase
-from socanalyst.llm import GeminiClient, LlmError
+from socanalyst.llm import NO_KEY_MESSAGE, LlmError
 from socanalyst.pipeline import TriagePipeline
 from socanalyst.privacy import Redactor
 
@@ -42,14 +42,15 @@ def main(args: list[str]) -> int:
     result = TriagePipeline().run_file(args[0])
     top = result.incidents[: int(args[1]) if len(args) == 2 else 3]
     print(f"{len(result.alerts)} alerts in {len(result.incidents)} incident(s); analysing {len(top)}.\n")
-    if not settings.gemini_api_key:
-        print("GEMINI_API_KEY is not set. Copy .env.example to .env and add your key; rule results: scripts/triage.py")
+    choice = settings.ai.default()
+    if choice is None:
+        print(f"{NO_KEY_MESSAGE} Rule results: scripts/triage.py")
         return 1
+    print(f"AI provider: {choice.label}\n")
 
     knowledge = KnowledgeBase.open(settings.chroma_dir)
     knowledge.ensure_built(settings.knowledge_dir)
-    model = GeminiClient(settings.gemini_api_key, settings.gemini_model)
-    analyst = IncidentAnalyst(knowledge, model, PromptBuilder(Redactor()))
+    analyst = IncidentAnalyst(knowledge, choice.create(), PromptBuilder(Redactor()))
 
     for incident in top:
         try:

@@ -25,16 +25,16 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - Correlation: alerts that share a source IP, or a sudo alert by a user who just logged in through a
   suspicious login, are joined into one incident. Each incident lists its ATT&CK tactics in kill-chain order
   and becomes CRITICAL when a high-severity alert spans three or more tactics.
-- AI analyst (Gemini): explains each incident in plain language, cites MITRE ATT&CK, OWASP and response
-  playbooks from `knowledge_docs/`, and recommends actions in priority order. Answers are validated: an
+- AI analyst (Gemini, Groq, OpenAI or Claude, whichever keys are set): explains each incident in plain
+  language, cites MITRE ATT&CK, OWASP and response playbooks from `knowledge_docs/`, and recommends actions in priority order. Answers are validated: an
   invalid answer is retried once, references must come from the retrieved passages, a high-severity incident
   cannot be closed as a false positive by AI, and AI may lower the rule severity by one level at most.
   Log lines are redacted and fenced off as data before they reach the model.
 - Dashboard (Streamlit): pick a sample or upload a log, see incidents most severe first, alerts by attack
   stage, each incident's alerts and redacted log evidence, run the AI analyst on one incident, and download a
   Markdown incident report. Log text is always shown literally, never as links or formatting.
-- Log chat: ask about a log in plain language ("Which IP failed to log in most often?"). Gemini reads the log
-  only through six read-only tools (overview, incidents, search, top values, line ranges), cites line numbers,
+- Log chat: ask about a log in plain language ("Which IP failed to log in most often?"). The model reads the log
+  only through seven read-only tools (overview, incidents, search, top values, line ranges, IP check), cites line numbers,
   sees redacted lines only, and declines questions that are not about the log. In the dashboard's
   "Ask the log" tab or with `python scripts/chat.py <log file>`.
 - IP reputation (offline): each source IP is classified (public, private, documentation, ...) and checked
@@ -53,13 +53,15 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - Evaluation: 15 labelled synthetic scenarios in `eval/golden/` (benign traffic, tricky false-positive bait,
   slow scans, encoded payloads, two attackers at once, a prompt injection written into a log). Detection is
   scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
-  live Gemini. Latest results: [docs/EVALUATION.md](docs/EVALUATION.md).
+  a live model. Latest results: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Deployment
 
 Docker, Hugging Face Spaces and Streamlit Community Cloud: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Setup
+
+Full guide, including where to get each provider's API key: [SETUP.md](SETUP.md).
 
 ```bash
 uv venv .venv --python 3.12
@@ -68,7 +70,7 @@ pytest
 python scripts/parse_logs.py samples/mixed_small.log
 python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
-python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
+python scripts/analyse.py samples/attack_scenario.log   # needs an AI provider key in .env
 streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
 python scripts/guard.py samples/attack_scenario.log      # approve blocks; add --watch for live logs
 python -m playwright install chromium && pytest -m e2e    # browser tests of the dashboard

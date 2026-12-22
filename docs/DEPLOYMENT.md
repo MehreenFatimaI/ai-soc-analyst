@@ -1,13 +1,14 @@
 # Deployment
 
-The dashboard is a Streamlit app. Choose one of the options below. In every option the Gemini key is given
-as a secret or environment variable and never committed. Without a key the rule-based triage, guard mode and
+The dashboard is a Streamlit app. Choose one of the options below. In every option the AI provider keys
+(`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are given as secrets or
+environment variables and never committed. Without a key the rule-based triage, guard mode and
 evaluation still work; only the AI analyst and the chat are off.
 
 ## 1. Docker on your own machine or server
 
 ```bash
-docker compose up --build        # reads GEMINI_API_KEY from .env if the file exists
+docker compose up --build        # reads the AI provider keys from .env if the file exists
 # open http://localhost:8501
 ```
 
@@ -26,7 +27,7 @@ tests or the local knowledge base (it is rebuilt from `knowledge_docs/` on first
 1. Sign in at huggingface.co and create a new Space with the **Docker** SDK.
 2. Push this repository to the Space, replacing its `README.md` with `deploy/huggingface/README.md`
    (the front matter tells Spaces to build the Dockerfile and use port 8501).
-3. In the Space settings, add a secret named `GEMINI_API_KEY`.
+3. In the Space settings, add a secret for each provider key you use, such as `GROQ_API_KEY`.
 4. The Space builds the image and shows the dashboard at its URL.
 
 ## 3. Streamlit Community Cloud (free, from GitHub)
@@ -34,11 +35,11 @@ tests or the local knowledge base (it is rebuilt from `knowledge_docs/` on first
 1. Push the repository to GitHub.
 2. At share.streamlit.io choose **New app**, pick the repository and branch, and set the main file to
    `scripts/dashboard.py`. Under advanced settings choose Python 3.12.
-3. Add the secret `GEMINI_API_KEY = "..."`.
+3. Add the secrets, for example `GROQ_API_KEY = "..."`.
 
 ## Safety notes for a public deployment
 
-- Anyone with the URL can upload logs and use your Gemini quota. Keep the Space private, or remove the key
+- Anyone with the URL can upload logs and use your AI provider quota. Keep the Space private, or remove the key
   if the demo is public.
 - Only use synthetic or anonymised logs: uploaded logs are processed on the hosting provider's servers.
 - Upload size is limited to 20 MB in `.streamlit/config.toml`; Streamlit usage statistics are off.
