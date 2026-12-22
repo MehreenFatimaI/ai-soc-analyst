@@ -10,6 +10,7 @@ class Settings:
     gemini_model: str
     knowledge_dir: str
     chroma_dir: str
+    threat_intel_dir: str
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -18,4 +19,5 @@ class Settings:
             gemini_model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             knowledge_dir=os.environ.get("KNOWLEDGE_DIR", os.path.join(PROJECT_ROOT, "knowledge_docs")),
             chroma_dir=os.environ.get("CHROMA_DIR", os.path.join(PROJECT_ROOT, "chroma_db")),
+            threat_intel_dir=os.environ.get("THREAT_INTEL_DIR", os.path.join(PROJECT_ROOT, "threat_intel")),
         )

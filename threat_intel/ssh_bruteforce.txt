@@ -1,0 +1,4 @@
+# Synthetic demo list: sources seen guessing SSH passwords.
+198.51.100.0/28
+198.51.100.23
+198.51.100.50

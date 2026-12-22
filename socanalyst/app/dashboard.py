@@ -10,6 +10,7 @@ from socanalyst.app.report import MarkdownReport
 from socanalyst.app.views import TriageView, escape_markdown, safe_markdown, severity_label
 from socanalyst.chat import LogChat, LogTools
 from socanalyst.config import PROJECT_ROOT, Settings
+from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.knowledge import KnowledgeBase
 from socanalyst.llm import GeminiClient, LlmError
 from socanalyst.models import Incident
@@ -35,12 +36,18 @@ def load_analyst(api_key: str, model: str) -> IncidentAnalyst:
     return IncidentAnalyst(knowledge, GeminiClient(api_key, model), PromptBuilder(Redactor()))
 
 
+@st.cache_resource
+def load_reputation(folder: str) -> IpReputationChecker:
+    return IpReputationChecker(ThreatIntel.load(folder))
+
+
 class Dashboard:
     """The Streamlit page: pick a log, see its incidents, and ask the AI analyst about one."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._redactor = Redactor()
+        self._reputation = load_reputation(settings.threat_intel_dir)
 
     def render(self) -> None:
         st.set_page_config(page_title="AI SOC Analyst", page_icon="🛡️", layout="wide")
@@ -143,6 +150,13 @@ class Dashboard:
         st.subheader(f"{incident.incident_id} · {escape_markdown(source)}")
         st.markdown(f"**Severity:** {severity_label(incident.severity)}")
         st.markdown("**Attack stages:** " + " → ".join(f"`{tactic}`" for tactic in incident.tactics))
+        for ip in incident.src_ips:
+            reputation = self._reputation.check(ip)
+            lists = ", ".join(reputation.lists)
+            if reputation.listed:
+                st.warning(f"Threat intel: {ip} is on the blocklist(s) {escape_markdown(lists)}.", icon="🚩")
+            else:
+                st.caption(f"Threat intel: {ip} is a {reputation.category} address and is on no local blocklist.")
         st.dataframe(view.alert_rows(incident), hide_index=True, use_container_width=True)
         with st.expander("Log evidence (secrets redacted)"):
             st.code(view.evidence(incident), language=None)
@@ -212,7 +226,7 @@ class Dashboard:
         try:
             if state["chat"] is None:
                 model = GeminiClient(self._settings.gemini_api_key, self._settings.gemini_model)
-                state["chat"] = LogChat(model, LogTools(result, self._redactor))
+                state["chat"] = LogChat(model, LogTools(result, self._redactor, self._reputation))
             with st.spinner("Searching the log..."):
                 return state["chat"].ask(question)
         except LlmError as error:

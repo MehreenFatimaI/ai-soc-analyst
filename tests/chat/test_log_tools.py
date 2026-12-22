@@ -79,3 +79,14 @@ def test_lines_are_redacted():
 
 def test_functions_are_all_documented(tools):
     assert all(function.__doc__ for function in tools.functions())
+
+
+def test_check_ip_uses_the_blocklists(tmp_path):
+    from socanalyst.intel import IpReputationChecker, ThreatIntel
+
+    (tmp_path / "scanners.txt").write_text("203.0.113.7\n")
+    result = TriagePipeline().run_file(str(SAMPLE))
+    tools = LogTools(result, Redactor(), IpReputationChecker(ThreatIntel.load(str(tmp_path))))
+
+    assert tools.check_ip("203.0.113.7") == {"ip": "203.0.113.7", "category": "documentation",
+                                             "blocklists": ["scanners"], "events_in_log": 23}

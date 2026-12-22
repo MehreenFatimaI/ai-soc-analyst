@@ -2,6 +2,7 @@ from collections import Counter
 from collections.abc import Callable
 
 from socanalyst.app.views import line_span
+from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.models import Incident, LogEvent
 from socanalyst.pipeline import TriageResult
 from socanalyst.privacy import Redactor
@@ -14,14 +15,16 @@ class LogTools:
 
     MAX_LINES = 30
 
-    def __init__(self, result: TriageResult, redactor: Redactor) -> None:
+    def __init__(self, result: TriageResult, redactor: Redactor,
+                 reputation: IpReputationChecker | None = None) -> None:
         self._result = result
         self._redactor = redactor
+        self._reputation = reputation or IpReputationChecker(ThreatIntel({}))
         self._by_line = {event.line_number: event for event in result.events}
 
     def functions(self) -> list[Callable]:
         return [self.overview, self.list_incidents, self.get_incident, self.search_events, self.top_values,
-                self.get_lines]
+                self.get_lines, self.check_ip]
 
     def overview(self) -> dict:
         """Size of the log, its first and last timestamp, log sources, and how many alerts and incidents were found."""
@@ -88,6 +91,17 @@ class LogTools:
         """The log lines from start to end, inclusive, at most 30 at a time."""
         end = min(end, start + self.MAX_LINES - 1)
         return self._lines([self._by_line[n] for n in range(start, end + 1) if n in self._by_line])
+
+    def check_ip(self, ip: str) -> dict:
+        """Offline reputation of an IP address: its kind (public, private, documentation, ...), the local
+        blocklists that name it, and how many log events it sent."""
+        reputation = self._reputation.check(ip)
+        return {
+            "ip": reputation.ip,
+            "category": reputation.category,
+            "blocklists": list(reputation.lists),
+            "events_in_log": sum(1 for event in self._result.events if event.src_ip == reputation.ip),
+        }
 
     def _lines(self, events: list[LogEvent]) -> list[str]:
         return [f"line {e.line_number}: {self._redactor.redact(e.raw)}" for e in events[: self.MAX_LINES]]

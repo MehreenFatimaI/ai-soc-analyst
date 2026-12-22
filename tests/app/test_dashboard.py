@@ -45,3 +45,9 @@ def test_chat_tab_explains_how_to_turn_it_on(app):
 
     assert [tab.label for tab in app.tabs] == ["🚨 Incidents", "💬 Ask the log"]
     assert any("Chat needs the AI analyst" in info.value for info in app.info)
+
+
+def test_incident_shows_threat_intel(app):
+    app.run()
+
+    assert any("198.51.100.23 is on the blocklist(s) ssh" in warning.value for warning in app.warning)
