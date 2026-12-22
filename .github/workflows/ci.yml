@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
-      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.privacy --cov-fail-under=70
+      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.detection --cov=socanalyst.privacy --cov-fail-under=70
 
   secret-scan:
     runs-on: ubuntu-latest

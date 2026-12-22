@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from enum import IntEnum
 
 
 class Action:
@@ -33,3 +34,24 @@ class LogEvent:
 class ParseResult:
     events: list[LogEvent]
     skipped_lines: list[int]
+
+
+class Severity(IntEnum):
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
+
+
+@dataclass(frozen=True)
+class Alert:
+    """One detection: which rule fired, against which source, on which log lines, and why."""
+
+    rule_id: str
+    title: str
+    severity: Severity
+    technique: str
+    src_ip: str | None
+    line_numbers: tuple[int, ...]
+    first_seen: datetime | None
+    last_seen: datetime | None
+    reason: str
