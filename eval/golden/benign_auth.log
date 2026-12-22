@@ -1,0 +1,6 @@
+Dec 22 09:00:20 web01 sshd[1001]: Failed password for alice from 10.0.0.21 port 50000 ssh2
+Dec 22 09:00:40 web01 sshd[1002]: Failed password for alice from 10.0.0.21 port 50001 ssh2
+Dec 22 09:00:50 web01 sshd[1003]: Accepted password for alice from 10.0.0.21 port 51022 ssh2
+Dec 22 09:01:50 web01 sudo:      alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Dec 22 09:02:20 web01 sudo:      alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update
+Dec 22 09:12:20 web01 sshd[1004]: Accepted publickey for deploy from 10.0.0.4 port 40022 ssh2

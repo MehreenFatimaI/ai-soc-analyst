@@ -17,7 +17,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
-      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.detection --cov=socanalyst.correlation --cov=socanalyst.analyzer --cov=socanalyst.app --cov=socanalyst.chat --cov=socanalyst.privacy --cov-fail-under=70
+      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.detection --cov=socanalyst.correlation --cov=socanalyst.analyzer --cov=socanalyst.app --cov=socanalyst.chat --cov=socanalyst.evaluation --cov=socanalyst.privacy --cov-fail-under=70
+      - name: Detection evaluation on the golden set (no AI)
+        run: python scripts/evaluate.py
 
   secret-scan:
     runs-on: ubuntu-latest

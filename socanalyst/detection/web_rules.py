@@ -35,7 +35,8 @@ class SqlInjection(WebPayloadRule):
     _PATTERNS = _compile(
         r"'\s*(or|and)\s+'?\w+'?\s*=\s*'?\w+",
         r"\bunion\b(\s|/\*.*?\*/)+(all\s+)?select\b",
-        r"\bselect\b.+\bfrom\b",
+        # Plain "select ... from" is normal English, so it only counts after a quote or inside brackets.
+        r"['\"(]\s*;?\s*select\b.+\bfrom\b",
         r"\b(sleep|benchmark|extractvalue|updatexml)\s*\(",
         r"\bwaitfor\s+delay\b",
         r";\s*(drop|delete|insert|update)\s",

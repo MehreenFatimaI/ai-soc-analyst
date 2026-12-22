@@ -19,6 +19,8 @@ NORMAL_REQUESTS = [
     "POST /api/orders HTTP/1.1",
     "GET /static/css/site.css HTTP/1.1",
     "GET /blog/how-to-select-a-database HTTP/1.1",
+    "GET /search?q=how+to+select+a+laptop+from+our+store HTTP/1.1",
+    "GET /search?q=union+jack+t-shirt HTTP/1.1",
 ]
 
 
@@ -35,6 +37,8 @@ def test_decodes_double_url_encoding():
         "GET /item?id=1' AND SLEEP(5)-- HTTP/1.1",
         "GET /item?id=1;DROP TABLE users HTTP/1.1",
         "GET /item?id=1 and extractvalue(1,concat(0x7e,@@version)) HTTP/1.1",
+        "GET /item?id=(SELECT password FROM users LIMIT 1) HTTP/1.1",
+        "GET /item?name=x';SELECT name FROM sqlite_master-- HTTP/1.1",
     ],
 )
 def test_sql_injection(request_line):

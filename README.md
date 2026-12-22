@@ -37,6 +37,10 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   only through six read-only tools (overview, incidents, search, top values, line ranges), cites line numbers,
   sees redacted lines only, and declines questions that are not about the log. In the dashboard's
   "Ask the log" tab or with `python scripts/chat.py <log file>`.
+- Evaluation: 15 labelled synthetic scenarios in `eval/golden/` (benign traffic, tricky false-positive bait,
+  slow scans, encoded payloads, two attackers at once, a prompt injection written into a log). Detection is
+  scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
+  live Gemini. Latest results: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Setup
 
@@ -49,6 +53,8 @@ python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
 python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
 streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
+python scripts/evaluate.py                               # detection scores, no AI
+python scripts/evaluate.py --ai --report docs/EVALUATION.md
 ```
 
 On OneDrive folders set `UV_LINK_MODE=copy` before installing.
