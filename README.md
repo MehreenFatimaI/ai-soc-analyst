@@ -40,6 +40,11 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - IP reputation (offline): each source IP is classified (public, private, documentation, ...) and checked
   against local blocklists in `threat_intel/`. Shown in the dashboard and available to the chat. No IP is
   ever sent to an outside service.
+- Guard mode: proposes containment for serious incidents (block attacker IPs, lock taken-over accounts) as
+  iptables, ufw or nginx rules. A person approves every action and applies the reviewed file; nothing is run
+  automatically. Internal and allowlisted addresses are never proposed, and unsafe account names never reach a
+  command. `python scripts/guard.py <log> --watch` follows a live log and asks again when an incident is new
+  or escalates; the dashboard has a "Guard mode" tab.
 - Evaluation: 15 labelled synthetic scenarios in `eval/golden/` (benign traffic, tricky false-positive bait,
   slow scans, encoded payloads, two attackers at once, a prompt injection written into a log). Detection is
   scored per rule (precision and recall) and gates CI; `--ai` also scores the AI analyst and the log chat on
@@ -56,6 +61,7 @@ python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
 python scripts/analyse.py samples/attack_scenario.log   # needs GEMINI_API_KEY in .env
 streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
+python scripts/guard.py samples/attack_scenario.log      # approve blocks; add --watch for live logs
 python scripts/evaluate.py                               # detection scores, no AI
 python scripts/evaluate.py --ai --report docs/EVALUATION.md
 ```
