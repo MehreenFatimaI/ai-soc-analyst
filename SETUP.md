@@ -61,7 +61,7 @@ cp .env.example .env              # Windows: copy .env.example .env
 How the provider is chosen:
 
 - Only providers whose key is set are offered; an empty key means that provider is off.
-- The dashboard sidebar has a **Model** picker with every available provider.
+- The **Check your logs** page has an **AI model** picker with every available provider.
 - Scripts and the MCP server use `LLM_PROVIDER` (`gemini`, `groq`, `openai` or `claude`); without it they
   use the first available one in the order Gemini, Groq, OpenAI, Claude.
 - Change a provider's model with `GEMINI_MODEL`, `GROQ_MODEL`, `OPENAI_MODEL` or `CLAUDE_MODEL`.
@@ -87,7 +87,7 @@ with paid or cloud providers if your logs hold personal data.
 
 | What | Command |
 | --- | --- |
-| Dashboard | `streamlit run scripts/dashboard.py`, then open http://localhost:8501 |
+| Website | `streamlit run scripts/dashboard.py`, then open http://localhost:8501 |
 | Rule results for a log | `python scripts/triage.py <log file>` |
 | AI analysis of the top incidents | `python scripts/analyse.py <log file> [count]` |
 | Chat with a log in the terminal | `python scripts/chat.py <log file>` |
@@ -127,7 +127,7 @@ pytest -m e2e
 
 | Problem | Fix |
 | --- | --- |
-| "AI analyst is off" | No key in `.env`, or the dashboard was started before the key was added: restart it |
+| "AI is off" | No key in `.env`, or the dashboard was started before the key was added: restart it |
 | `rejected the API key` | The key is wrong or revoked; create a new one |
 | `rate limit or credit limit reached` | Wait a minute on free tiers; on OpenAI and Claude check the account's API credit |
 | `404` or model not found | The default model was retired; set a current one in `*_MODEL` |

@@ -1,13 +1,26 @@
 import re
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from socanalyst.correlation.tactics import TACTIC_ORDER, tactic_of
-from socanalyst.models import Incident, Severity
+from socanalyst.models import Action, Incident, Severity
 from socanalyst.pipeline import TriageResult
 from socanalyst.privacy import Redactor
 
 SEVERITY_ICONS = {Severity.CRITICAL: "🔴", Severity.HIGH: "🟠", Severity.MEDIUM: "🟡", Severity.LOW: "🔵"}
+
+ACTIVITY = {
+    Action.WEB_REQUEST: "Web request",
+    Action.LOGIN_FAILED: "Failed login",
+    Action.LOGIN_SUCCESS: "Successful login",
+    Action.INVALID_USER: "Unknown user",
+    Action.SUDO: "Admin command (sudo)",
+    Action.OTHER: "Other",
+}
+SUSPICIOUS = "Suspicious"
+NORMAL = "Normal"
+TIME_STEPS = [timedelta(minutes=m) for m in (1, 5, 15, 60, 360, 1440, 10080, 43200)]
 
 _MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]()#+\-.!|<>~$])")
 
@@ -50,6 +63,7 @@ class TriageView:
         self._result = result
         self._redactor = redactor
         self._max_evidence_lines = max_evidence_lines
+        self._suspicious = {number for alert in result.alerts for number in alert.line_numbers}
         self._raw_lines = {event.line_number: event.raw for event in result.events}
 
     def summary(self) -> Summary:
@@ -61,6 +75,56 @@ class TriageView:
             incidents=len(incidents),
             critical=sum(1 for incident in incidents if incident.severity == Severity.CRITICAL),
         )
+
+    def time_range(self) -> tuple[datetime, datetime] | None:
+        times = self._times()
+        return (min(times), max(times)) if times else None
+
+    def event_rows(self, limit: int = 2000) -> list[dict]:
+        return [
+            {
+                "Line": event.line_number,
+                "Finding": self._finding(event.line_number),
+                "Time": event.timestamp.replace(tzinfo=None) if event.timestamp else None,
+                "Activity": ACTIVITY.get(event.action, event.action),
+                "Source IP": event.src_ip or "",
+                "User": event.user or "",
+                "Status": event.status,
+                "Details": self._redactor.redact(event.target),
+            }
+            for event in self._result.events[:limit]
+        ]
+
+    def timeline(self, max_bars: int = 40) -> list[dict]:
+        """Log lines per time step, using the smallest step that keeps the chart readable."""
+        times = self._times()
+        if not times:
+            return []
+        start = min(times).replace(second=0, microsecond=0)
+        span = max(times) - start
+        step = next((step for step in TIME_STEPS if span / step <= max_bars), TIME_STEPS[-1])
+        counts = Counter(
+            (start + (event.timestamp.replace(tzinfo=None) - start) // step * step, self._finding(event.line_number))
+            for event in self._result.events if event.timestamp
+        )
+        return [
+            {"Start": bar.isoformat(), "Finding": finding, "Lines": count}
+            for (bar, finding), count in sorted(counts.items())
+        ]
+
+    def top_sources(self, limit: int = 8) -> list[dict]:
+        totals = Counter(event.src_ip for event in self._result.events if event.src_ip)
+        top = {ip for ip, _ in totals.most_common(limit)}
+        counts = Counter(
+            (event.src_ip, self._finding(event.line_number)) for event in self._result.events if event.src_ip in top
+        )
+        return [{"Source IP": ip, "Finding": finding, "Lines": count} for (ip, finding), count in counts.items()]
+
+    def _finding(self, line_number: int) -> str:
+        return SUSPICIOUS if line_number in self._suspicious else NORMAL
+
+    def _times(self) -> list[datetime]:
+        return [event.timestamp.replace(tzinfo=None) for event in self._result.events if event.timestamp]
 
     def incident_rows(self) -> list[dict]:
         return [

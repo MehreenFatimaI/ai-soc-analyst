@@ -30,12 +30,16 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
   invalid answer is retried once, references must come from the retrieved passages, a high-severity incident
   cannot be closed as a false positive by AI, and AI may lower the rule severity by one level at most.
   Log lines are redacted and fenced off as data before they reach the model.
-- Dashboard (Streamlit): pick a sample or upload a log, see incidents most severe first, alerts by attack
-  stage, each incident's alerts and redacted log evidence, run the AI analyst on one incident, and download a
-  Markdown incident report. Log text is always shown literally, never as links or formatting.
+- Website (Streamlit) with three pages:
+  - Home: what the project does, why it exists, how it works, the RAG network and the current limits.
+  - Check your logs: upload a log or pick a sample. The page shows a file summary, tables of incidents and log
+    lines, graphs, and then each incident with its alerts, redacted evidence, AI analysis and a Markdown report.
+    After an AI analysis, a network diagram shows which passages each alert retrieved and which ones the answer
+    cites. Log text is always shown literally, never as links or formatting.
+  - Contact us: prepares a message that the visitor sends from GitHub, or by email when `CONTACT_EMAIL` is set.
 - Log chat: ask about a log in plain language ("Which IP failed to log in most often?"). The model reads the log
   only through seven read-only tools (overview, incidents, search, top values, line ranges, IP check), cites line numbers,
-  sees redacted lines only, and declines questions that are not about the log. In the dashboard's
+  sees redacted lines only, and declines questions that are not about the log. In the
   "Ask the log" tab or with `python scripts/chat.py <log file>`.
 - IP reputation (offline): each source IP is classified (public, private, documentation, ...) and checked
   against local blocklists in `threat_intel/`. Shown in the dashboard and available to the chat. No IP is
@@ -71,7 +75,7 @@ python scripts/parse_logs.py samples/mixed_small.log
 python scripts/detect.py samples/attack_scenario.log
 python scripts/triage.py samples/attack_scenario.log
 python scripts/analyse.py samples/attack_scenario.log   # needs an AI provider key in .env
-streamlit run scripts/dashboard.py                       # dashboard at http://localhost:8501
+streamlit run scripts/dashboard.py                       # website at http://localhost:8501
 python scripts/guard.py samples/attack_scenario.log      # approve blocks; add --watch for live logs
 python -m playwright install chromium && pytest -m e2e    # browser tests of the dashboard
 python scripts/evaluate.py                               # detection scores, no AI

@@ -35,3 +35,4 @@ class IncidentReport:
     incident: Incident
     assessment: IncidentAssessment
     passages: list[Passage]
+    links: tuple[tuple[str, str], ...] = ()  # (alert title, reference it retrieved)

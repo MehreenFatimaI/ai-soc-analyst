@@ -27,23 +27,29 @@ class IncidentAnalyst:
         self._attempts = attempts
 
     def analyse(self, incident: Incident, events: Sequence[LogEvent]) -> IncidentReport:
-        passages = self._retrieve(incident)
+        passages, links = self._retrieve(incident)
         lines = {event.line_number: event for event in events}
         prompt = self._prompts.build(incident, lines, passages)
         assessment = self._ask(prompt, incident, passages)
-        return IncidentReport(incident, self._apply_guardrails(assessment, incident), passages)
+        return IncidentReport(incident, self._apply_guardrails(assessment, incident), passages, links)
 
-    def _retrieve(self, incident: Incident) -> list[Passage]:
+    def _retrieve(self, incident: Incident) -> tuple[list[Passage], tuple[tuple[str, str], ...]]:
         """Look up each ATT&CK technique by id, then search for matching OWASP entries and playbooks."""
         unique: dict[str, Passage] = {}
-        for technique in dict.fromkeys(alert.technique for alert in incident.alerts):
+        links: dict[tuple[str, str], None] = {}
+        techniques: dict[str, list[str]] = {}
+        for alert in incident.alerts:
+            techniques.setdefault(alert.technique, []).append(alert.title)
+        for technique, titles in techniques.items():
             passage = self._knowledge.get(f"{self.TECHNIQUE_PREFIX}{technique}")
             if passage:
                 unique[passage.reference] = passage
+                links.update(dict.fromkeys((title, passage.reference) for title in titles))
         for title in dict.fromkeys(alert.title for alert in incident.alerts):
             for passage in self._knowledge.search(f"{title}: prevention and incident response", top_k=2):
                 unique.setdefault(passage.reference, passage)
-        return list(unique.values())[: self.MAX_PASSAGES]
+                links[(title, passage.reference)] = None
+        return list(unique.values())[: self.MAX_PASSAGES], tuple(links)
 
     def _ask(self, prompt: str, incident: Incident, passages: Sequence[Passage]) -> IncidentAssessment:
         references = {passage.reference for passage in passages} | {"none"}
