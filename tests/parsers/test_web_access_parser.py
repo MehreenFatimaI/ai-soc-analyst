@@ -49,3 +49,14 @@ def test_bad_timestamp_gives_none_instead_of_failing():
 
 def test_rejects_other_formats():
     assert WebAccessParser().parse("Dec 22 10:00:01 web01 sshd[811]: Accepted password for ali from 1.2.3.4", 1) is None
+
+
+def test_escaped_quotes_do_not_hide_a_request():
+    line = (r'203.0.113.7 - - [22/Dec/2026:10:00:00 +0000] "GET /?q=\" union select 1 HTTP/1.1" 200 5 '
+            r'"http://a/\"b" "sqlmap \"x\" \\"')
+
+    event = WebAccessParser().parse(line, 1)
+
+    assert event.target == r'GET /?q=\" union select 1 HTTP/1.1'
+    assert event.status == 200
+    assert event.user_agent == r'sqlmap \"x\" \\'

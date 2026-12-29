@@ -1,7 +1,15 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+from datetime import datetime
 
 from socanalyst.models import Alert, LogEvent, Severity
+
+
+def comparable_times(times: Sequence[datetime]) -> list[datetime]:
+    """Syslog times carry no UTC offset but ISO times do. When both occur, compare them by local clock time."""
+    if len({time.tzinfo is None for time in times}) > 1:
+        return [time.replace(tzinfo=None) for time in times]
+    return list(times)
 
 
 class DetectionRule(ABC):
@@ -16,7 +24,7 @@ class DetectionRule(ABC):
     def detect(self, events: Sequence[LogEvent]) -> list[Alert]: ...
 
     def _alert(self, events: Sequence[LogEvent], reason: str) -> Alert:
-        times = [event.timestamp for event in events if event.timestamp]
+        times = comparable_times([event.timestamp for event in events if event.timestamp])
         return Alert(
             rule_id=self.rule_id,
             title=self.title,

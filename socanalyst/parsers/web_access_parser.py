@@ -10,9 +10,12 @@ class WebAccessParser(LogParser):
 
     source = "web"
 
+    # Apache writes a quote inside a field as \", so an escaped quote must not end the field.
+    _QUOTED = r'(?:[^"\\]|\\.)*'
     _LINE = re.compile(
-        r'^(?P<ip>\S+) \S+ (?P<user>\S+) \[(?P<time>[^\]]+)\] "(?P<request>[^"]*)" (?P<status>\d{3}) \S+'
-        r'(?: "(?P<referrer>[^"]*)" "(?P<agent>[^"]*)")?'
+        r'^(?P<ip>\S+) \S+ (?P<user>\S+) \[(?P<time>[^\]]+)\] '
+        rf'"(?P<request>{_QUOTED})" (?P<status>\d{{3}}) \S+'
+        rf'(?: "(?P<referrer>{_QUOTED})" "(?P<agent>{_QUOTED})")?'
     )
 
     def parse(self, line: str, line_number: int) -> LogEvent | None:
