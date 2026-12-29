@@ -44,7 +44,8 @@ anyone who could call it freely would use up your AI provider quota.
 
 1. Create a random key of at least 32 characters. The hosted API does not start without one.
 2. In Vercel choose **Add New > Project**, import this repository again and keep the **Root Directory** at the top of
-   the repository. `vercel.json` sets the framework, the packages (`requirements-api.txt`) and the entry point.
+   the repository. Choose **FastAPI** as the framework. `pyproject.toml` sets the packages (`requirements-api.txt`)
+   and the entry point. Do not add a `vercel.json` at the top of the repository: the website's project reads it too.
 3. Add these environment variables to the new project: `ANALYSIS_API_KEY` (the key from step 1), the key of each AI
    provider you use, and optionally its model, such as `CLAUDE_MODEL`. Then deploy.
 4. Open `/health` on the new address. It must show `{"status":"ok"}`, and `/v1/models` must ask for a key.
