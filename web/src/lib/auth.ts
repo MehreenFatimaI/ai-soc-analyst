@@ -1,9 +1,6 @@
-import { AuthError, createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { AuthError, type User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
-
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const REMEMBER_KEY = "traceward-remember";
+import { getSupabase, isSupabaseConfigured, setRemembered } from "./supabase";
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "The email or password is not correct.",
@@ -19,39 +16,12 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: "Too many tries. Wait a few minutes and try again.",
 };
 
-const isAuthConfigured = Boolean(URL && PUBLISHABLE_KEY);
-
-// Without "remember me" the session lives in sessionStorage, so it ends with the browser tab.
-const sessionStore = {
-  getItem: (key: string) => sessionStorage.getItem(key) ?? localStorage.getItem(key),
-  setItem: (key: string, value: string) => {
-    const isRemembered = localStorage.getItem(REMEMBER_KEY) !== null;
-    (isRemembered ? sessionStorage : localStorage).removeItem(key);
-    (isRemembered ? localStorage : sessionStorage).setItem(key, value);
-  },
-  removeItem: (key: string) => {
-    sessionStorage.removeItem(key);
-    localStorage.removeItem(key);
-  },
-};
-
-let client: SupabaseClient | undefined;
-
 function getAuth() {
-  if (!URL || !PUBLISHABLE_KEY) {
-    throw new Error("Login is not set up on this website yet.");
-  }
-  client ??= createClient(URL, PUBLISHABLE_KEY, { auth: { storage: sessionStore } });
-  return client.auth;
+  return getSupabase().auth;
 }
 
 function check({ error }: { error: AuthError | null }) {
   if (error) throw error;
-}
-
-function setRemembered(isRemembered: boolean) {
-  if (isRemembered) localStorage.setItem(REMEMBER_KEY, "1");
-  else localStorage.removeItem(REMEMBER_KEY);
 }
 
 export function describeAuthError(error: unknown): string {
@@ -96,11 +66,12 @@ export async function logOut() {
   check(await getAuth().signOut({ scope: "local" }));
 }
 
-export function useUser(): User | null {
-  const [user, setUser] = useState<User | null>(null);
+/** The logged-in user, null for a visitor, or undefined while this is not known yet. */
+export function useUser(): User | null | undefined {
+  const [user, setUser] = useState<User | null | undefined>(isSupabaseConfigured ? undefined : null);
 
   useEffect(() => {
-    if (!isAuthConfigured) return;
+    if (!isSupabaseConfigured) return;
     const { data } = getAuth().onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, []);

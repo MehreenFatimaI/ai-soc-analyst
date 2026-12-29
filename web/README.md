@@ -7,6 +7,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
+npm test           # access rules of the database
 npm run build
 ```
 
@@ -19,6 +20,8 @@ npm run build
 - `src/lib/auth.ts`: accounts through Supabase. Copy `.env.example` to `.env.local` and fill in the project address and
   publishable key. The "Confirm signup" and "Reset password" email templates must contain `{{ .Token }}`, because the
   website asks for that code.
+- `src/lib/history.ts`: saved logs and results. The tables, the private `logs` bucket and their access rules are in
+  `../supabase/migrations`. Run those files once, in order, in the SQL editor of the Supabase project.
 - `src/lib/overview.ts`: data types and `getOverview()`, the data of the live demo.
 - `src/data/demo-overview.json`: real engine output for a synthetic sample. Refresh it from the repository root with
   `python scripts/export_overview.py samples/attack_scenario.log web/src/data/demo-overview.json`.

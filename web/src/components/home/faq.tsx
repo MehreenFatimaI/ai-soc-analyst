@@ -13,7 +13,7 @@ const QUESTIONS = [
   {
     question: "Can I upload my own log on this website?",
     answer:
-      "Yes, a .log or .txt file of up to 4 MB. It is checked in memory and not saved. The live demo works without a file.",
+      "Yes, a .log or .txt file of up to 4 MB. It is saved only if you are logged in, so you can open it again, and you can delete it at any time. The live demo works without a file.",
   },
   {
     question: "Does it work without AI?",

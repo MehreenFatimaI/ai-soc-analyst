@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import { Suspense } from "react";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { BrandMark, Wordmark } from "./brand";
 import { NavigationList } from "./navigation-list";
@@ -13,7 +14,9 @@ export function MobileHeader() {
         <span className="sr-only">Menu</span>
       </summary>
       <nav aria-label="Workspace" className="px-3 pb-3">
-        <NavigationList />
+        <Suspense>
+          <NavigationList />
+        </Suspense>
       </nav>
       <div className="border-t border-white/15 px-6 py-4">
         <AccountMenu />

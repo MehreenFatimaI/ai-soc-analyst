@@ -16,7 +16,7 @@ export function NavigationList() {
           <li key={label}>
             <Link
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
               className={`${ITEM} text-white/80 transition-colors hover:bg-white/10 aria-[current]:bg-white/10 aria-[current]:font-semibold aria-[current]:text-white`}
             >
               <Icon className="size-5 shrink-0" aria-hidden />

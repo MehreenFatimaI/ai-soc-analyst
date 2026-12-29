@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { BrandMark, Wordmark } from "./brand";
 import { NavigationList } from "./navigation-list";
@@ -14,7 +15,9 @@ export function Sidebar() {
         <Wordmark />
       </Link>
       <nav aria-label="Workspace">
-        <NavigationList />
+        <Suspense>
+          <NavigationList />
+        </Suspense>
       </nav>
       <div className="mt-auto border-t border-white/15 px-3 pt-5">
         <AccountMenu />

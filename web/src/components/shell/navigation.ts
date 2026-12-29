@@ -1,5 +1,6 @@
 import {
   FileText,
+  History,
   House,
   LayoutDashboard,
   type LucideIcon,
@@ -20,6 +21,7 @@ interface NavigationItem extends PlannedItem {
 export const NAVIGATION: NavigationItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/overview" },
   { label: "Analyze logs", icon: Upload, href: "/analyze" },
+  { label: "History", icon: History, href: "/history" },
   { label: "Website", icon: House, href: "/" },
 ];
 

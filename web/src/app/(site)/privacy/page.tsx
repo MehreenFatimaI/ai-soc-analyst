@@ -17,9 +17,12 @@ export default function PrivacyPage() {
       </p>
       <h2>Logs you upload</h2>
       <p>
-        A log you upload on the Analyze logs page is sent to our analysis service, checked in memory and not saved. The
-        result goes back to your browser and disappears when you close or reload the page. It is not sent to an AI
-        model.
+        A log you upload on the Analyze logs page is sent to our analysis service and checked in memory. Without a login
+        it is not saved, and the result disappears when you close or reload the page. It is not sent to an AI model.
+      </p>
+      <p>
+        If you are logged in, the original log file and its result are saved in your history, in private storage at
+        Supabase in Ireland. Other users cannot open them. They stay there until you delete them on the History page.
       </p>
       <h2>Your account</h2>
       <p>
@@ -33,7 +36,7 @@ export default function PrivacyPage() {
         order to deliver the pages.
       </p>
       <h2>Changes</h2>
-      <p>This page will be updated before saved results or AI answers are added to the website.</p>
+      <p>This page will be updated before AI answers are added to the website.</p>
     </Article>
   );
 }
