@@ -2,45 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAVIGATION } from "./navigation";
+import { NAVIGATION, PLANNED } from "./navigation";
 
-const ITEM = "flex h-10 items-center gap-3 rounded-lg px-3 whitespace-nowrap";
+const ITEM = "flex h-11 items-center gap-3 rounded-lg px-3";
 
-export function NavigationList({ compact = false }: { compact?: boolean }) {
+export function NavigationList() {
   const pathname = usePathname();
-  const labelClass = compact ? "sr-only 2xl:not-sr-only 2xl:whitespace-nowrap" : "";
 
   return (
-    <ul className="space-y-1">
-      {NAVIGATION.map(({ label, icon: Icon, href }) => {
-        const content = (
-          <>
-            <Icon className="size-4.5 shrink-0" aria-hidden />
-            <span className={labelClass}>{label}</span>
-          </>
-        );
-        if (!href) {
-          return (
-            <li key={label} title={`${label}: not built yet`} className={`${ITEM} text-muted/60`}>
-              {content}
-              <span className={`${labelClass} 2xl:ml-auto text-xs`}>Soon</span>
-            </li>
-          );
-        }
-        const isCurrent = pathname === href;
-        return (
+    <>
+      <ul className="space-y-1">
+        {NAVIGATION.map(({ label, icon: Icon, href }) => (
           <li key={label}>
             <Link
               href={href}
-              title={label}
-              aria-current={isCurrent ? "page" : undefined}
-              className={`${ITEM} ${isCurrent ? "bg-cyan/15 text-cyan" : "text-muted hover:bg-raised"}`}
+              aria-current={pathname === href ? "page" : undefined}
+              className={`${ITEM} text-white/80 transition-colors hover:bg-white/10 aria-[current]:bg-white/10 aria-[current]:font-semibold aria-[current]:text-white`}
             >
-              {content}
+              <Icon className="size-5 shrink-0" aria-hidden />
+              {label}
             </Link>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <h2 className="mt-8 mb-1 px-3 text-sm font-semibold text-white">Coming soon</h2>
+      <ul>
+        {PLANNED.map(({ label, icon: Icon }) => (
+          <li key={label} className={`${ITEM} text-white/65`}>
+            <Icon className="size-5 shrink-0" aria-hidden />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
