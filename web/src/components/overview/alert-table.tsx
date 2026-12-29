@@ -1,14 +1,18 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { Fragment, useId, useState } from "react";
+import { StepList } from "@/components/assistant/step-list";
+import { DASHBOARD_PATH } from "@/components/site/links";
 import { DataTable } from "@/components/ui/data-table";
 import { SeverityBadge } from "@/components/ui/severity-badge";
 import { type Alert, clockTime, getRuleGuide, type Incident, mostSevereAlert } from "@/lib/overview";
 
 const HEADINGS = ["Rule", "Finds", "Time", "Log lines", "Severity", "MITRE ATT&CK"];
 
-function AlertAnswer({ alert }: { alert: Alert }) {
+/** What an alert means and how to fix it. Children appear below, over the full width. */
+export function AlertAnswer({ alert, children }: { alert: Alert; children?: React.ReactNode }) {
   const guide = getRuleGuide(alert.rule_id);
 
   return (
@@ -30,26 +34,30 @@ function AlertAnswer({ alert }: { alert: Alert }) {
       {guide && (
         <div>
           <h4 className="font-semibold">What to do</h4>
-          <ol className="mt-2 space-y-3">
-            {guide.steps.map((step, index) => (
-              <li key={step} className="flex gap-3">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-sm font-semibold text-white">
-                  {index + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-5 border-t border-rule pt-4 text-slate">
-            Still not sure? Soon you can log in and ask the AI analyst about this alert.
-          </p>
+          <StepList steps={guide.steps} />
         </div>
       )}
+      <div className="min-w-0 space-y-4 @3xl:col-span-2">
+        {children ?? (
+          <p className="border-t border-rule pt-4 text-slate">
+            Still not sure?{" "}
+            <Link href={DASHBOARD_PATH} className="font-semibold text-ocean underline">
+              Open your dashboard
+            </Link>{" "}
+            to ask an AI model about an alert.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
-export function AlertTable({ incident }: { incident: Incident }) {
+interface AlertTableProps {
+  incident: Incident;
+  renderDetails?: (alert: Alert) => React.ReactNode;
+}
+
+export function AlertTable({ incident, renderDetails }: AlertTableProps) {
   const [open, setOpen] = useState<Alert | undefined>(() => mostSevereAlert(incident));
   const id = useId();
 
@@ -86,7 +94,7 @@ export function AlertTable({ incident }: { incident: Incident }) {
             </tr>
             <tr id={answerId} hidden={!isOpen}>
               <td colSpan={HEADINGS.length} className="p-0!">
-                <AlertAnswer alert={alert} />
+                <AlertAnswer alert={alert}>{renderDetails?.(alert)}</AlertAnswer>
               </td>
             </tr>
           </Fragment>

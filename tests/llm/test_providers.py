@@ -1,6 +1,6 @@
 import pytest
 
-from socanalyst.llm import ModelCatalog
+from socanalyst.llm import PROVIDERS, ModelCatalog
 from socanalyst.llm.claude_client import ClaudeClient
 from socanalyst.llm.openai_client import GROQ_BASE_URL, OpenAiCompatibleClient
 
@@ -32,12 +32,22 @@ def test_no_keys_means_ai_is_off():
 
 
 @pytest.mark.parametrize(("name", "expected"), [("claude", ClaudeClient), ("openai", OpenAiCompatibleClient),
-                                                ("groq", OpenAiCompatibleClient)])
+                                                ("groq", OpenAiCompatibleClient), ("nvidia", OpenAiCompatibleClient),
+                                                ("mistral", OpenAiCompatibleClient),
+                                                ("openrouter", OpenAiCompatibleClient)])
 def test_choice_creates_the_right_client(name, expected):
-    keys = {"claude": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}
+    keys = {provider.name: provider.key_variable for provider in PROVIDERS}
     client = ModelCatalog.from_environment({keys[name]: "test-key"}).find(name).create()
 
     assert isinstance(client, expected)
+
+
+@pytest.mark.parametrize(("name", "host"), [("nvidia", "integrate.api.nvidia.com"), ("mistral", "api.mistral.ai"),
+                                            ("openrouter", "openrouter.ai")])
+def test_keys_only_go_to_their_own_provider(name, host):
+    client = ModelCatalog.from_environment({f"{name.upper()}_API_KEY": "test-key"}).find(name).create()
+
+    assert client._client.base_url.host == host
 
 
 def test_groq_uses_its_openai_compatible_endpoint():

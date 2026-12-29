@@ -4,6 +4,12 @@ version = "0.1.0"
 description = "AI Tier-1 SOC analyst: triages server logs, maps attacks to MITRE ATT&CK and recommends a response"
 requires-python = ">=3.11"
 
+[tool.vercel]
+entrypoint = "socanalyst.api.hosted:app"
+
+[tool.vercel.scripts]
+install = "uv pip install -r requirements-api.txt"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

@@ -6,7 +6,7 @@ import { AlertTable } from "@/components/overview/alert-table";
 import { IncidentMap } from "@/components/overview/incident-map";
 import { DataTable } from "@/components/ui/data-table";
 import { SeverityBadge } from "@/components/ui/severity-badge";
-import { type Incident, incidentSource, mostSevereAlert, type Overview } from "@/lib/overview";
+import { type Alert, type Incident, incidentSource, mostSevereAlert, type Overview } from "@/lib/overview";
 
 interface BlockProps {
   title: string;
@@ -71,18 +71,29 @@ function summarise(incident: Incident): string {
   return `${incidentSource(incident)}: ${totals}. Start with “${mostSevereAlert(incident).title}”. Select any row for its answer.`;
 }
 
-export function LogResult({ overview }: { overview: Overview }) {
+export function ActivityCard({ overview }: { overview: Overview }) {
+  return (
+    <Block title="Log activity" description="Lines over time, whole file">
+      <Card>
+        <Suspense fallback={<div className="h-72" />}>
+          <ActivityChart timeline={overview.timeline} className="h-72" />
+        </Suspense>
+      </Card>
+    </Block>
+  );
+}
+
+interface RuleResultProps {
+  overview: Overview;
+  renderDetails?: (alert: Alert) => React.ReactNode;
+}
+
+/** What the detection rules found: incidents, their alerts and the incident map. */
+export function RuleResult({ overview, renderDetails }: RuleResultProps) {
   const [selected, setSelected] = useState(overview.incidents.at(0));
 
   return (
-    <div className="light-data space-y-14">
-      <Block title="Log activity" description="Lines over time, whole file">
-        <Card>
-          <Suspense fallback={<div className="h-72" />}>
-            <ActivityChart timeline={overview.timeline} className="h-72" />
-          </Suspense>
-        </Card>
-      </Block>
+    <div className="space-y-14">
       {selected ? (
         <>
           <Block title="Incidents" description="Most severe first. Select one to see its alerts and map.">
@@ -92,7 +103,7 @@ export function LogResult({ overview }: { overview: Overview }) {
           </Block>
           <Block title={`Alerts in ${selected.id}`} description={summarise(selected)}>
             <Card>
-              <AlertTable key={selected.id} incident={selected} />
+              <AlertTable key={selected.id} incident={selected} renderDetails={renderDetails} />
             </Card>
           </Block>
           <Block
@@ -109,6 +120,15 @@ export function LogResult({ overview }: { overview: Overview }) {
           No attacks found by the {overview.rules_total} rules. This does not prove that the server is safe.
         </p>
       )}
+    </div>
+  );
+}
+
+export function LogResult({ overview }: { overview: Overview }) {
+  return (
+    <div className="light-data space-y-14">
+      <ActivityCard overview={overview} />
+      <RuleResult overview={overview} />
     </div>
   );
 }

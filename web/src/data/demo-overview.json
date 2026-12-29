@@ -386,5 +386,49 @@
         }
       ]
     }
-  ]
+  ],
+  "response": {
+    "actions": [
+      {
+        "key": "block_ip:198.51.100.23",
+        "kind": "block_ip",
+        "target": "198.51.100.23",
+        "incident_id": "INC-002",
+        "severity": "critical",
+        "reason": "198.51.100.23: Credential Access -> Initial Access -> Privilege Escalation -> Persistence",
+        "rules": {
+          "iptables": "# INC-002 [CRITICAL] 198.51.100.23: Credential Access -> Initial Access -> Privilege Escalation -> Persistence\niptables -I INPUT -s 198.51.100.23 -j DROP",
+          "ufw": "# INC-002 [CRITICAL] 198.51.100.23: Credential Access -> Initial Access -> Privilege Escalation -> Persistence\nufw insert 1 deny from 198.51.100.23",
+          "nginx": "# INC-002 [CRITICAL] 198.51.100.23: Credential Access -> Initial Access -> Privilege Escalation -> Persistence\ndeny 198.51.100.23;"
+        }
+      },
+      {
+        "key": "lock_account:ali",
+        "kind": "lock_account",
+        "target": "ali",
+        "incident_id": "INC-002",
+        "severity": "critical",
+        "reason": "account ali was used by the attacker",
+        "rules": {
+          "iptables": "# INC-002 [CRITICAL] account ali was used by the attacker\nusermod --lock ali && pkill -KILL -u ali",
+          "ufw": "# INC-002 [CRITICAL] account ali was used by the attacker\nusermod --lock ali && pkill -KILL -u ali",
+          "nginx": "# INC-002 [CRITICAL] account ali was used by the attacker\n# usermod --lock ali && pkill -KILL -u ali"
+        }
+      },
+      {
+        "key": "block_ip:203.0.113.7",
+        "kind": "block_ip",
+        "target": "203.0.113.7",
+        "incident_id": "INC-001",
+        "severity": "high",
+        "reason": "203.0.113.7: Reconnaissance -> Initial Access",
+        "rules": {
+          "iptables": "# INC-001 [HIGH] 203.0.113.7: Reconnaissance -> Initial Access\niptables -I INPUT -s 203.0.113.7 -j DROP",
+          "ufw": "# INC-001 [HIGH] 203.0.113.7: Reconnaissance -> Initial Access\nufw insert 1 deny from 203.0.113.7",
+          "nginx": "# INC-001 [HIGH] 203.0.113.7: Reconnaissance -> Initial Access\ndeny 203.0.113.7;"
+        }
+      }
+    ],
+    "notes": []
+  }
 }

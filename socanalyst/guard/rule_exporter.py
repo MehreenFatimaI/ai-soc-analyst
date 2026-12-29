@@ -18,9 +18,13 @@ class RuleExporter:
         lines = ["#!/bin/sh" if format_name != "nginx" else "# nginx: include this file inside a server block.",
                  _HEADER]
         for action in actions:
-            lines.append(f"# {action.incident_id} [{action.severity}] {self._comment(action.reason)}")
-            lines.append(self._rule(action, format_name))
+            lines.append(self.entry(action, format_name))
         return "\n".join(lines) + "\n"
+
+    def entry(self, action: GuardAction, format_name: str) -> str:
+        """The rule for one action, under a comment that says why."""
+        comment = f"# {action.incident_id} [{action.severity}] {self._comment(action.reason)}"
+        return f"{comment}\n{self._rule(action, format_name)}"
 
     @staticmethod
     def _rule(action: GuardAction, format_name: str) -> str:

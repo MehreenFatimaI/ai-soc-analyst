@@ -1,10 +1,11 @@
 "use client";
 
-import { LogIn, LogOut } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
+import { DASHBOARD_PATH } from "@/components/site/links";
 import { logOut, useUser } from "@/lib/auth";
 
-export function AccountMenu() {
+export function AccountMenu({ hasDashboardLink = false }: { hasDashboardLink?: boolean }) {
   const user = useUser();
 
   if (!user) {
@@ -17,7 +18,14 @@ export function AccountMenu() {
   }
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <span className="hidden truncate text-white/80 sm:block">{user.email}</span>
+      {hasDashboardLink ? (
+        <Link href={DASHBOARD_PATH} className="flex shrink-0 items-center gap-2 rounded-md hover:text-cyan">
+          <LayoutDashboard className="size-4" aria-hidden />
+          Dashboard
+        </Link>
+      ) : (
+        <span className="hidden truncate text-white/80 sm:block">{user.email}</span>
+      )}
       <button
         type="button"
         onClick={() => void logOut()}

@@ -55,6 +55,9 @@ cp .env.example .env              # Windows: copy .env.example .env
 | --- | --- | --- | --- | --- |
 | Google Gemini | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-3.5-flash-lite` | Free tier |
 | Groq | `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | `openai/gpt-oss-120b` | Free tier |
+| NVIDIA | `NVIDIA_API_KEY` | [build.nvidia.com](https://build.nvidia.com/) (API keys) | `nvidia/nemotron-3.5-lightning-30b-a3b` | See the provider's terms |
+| Mistral | `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai/) (API keys) | `mistral-small-latest` | Free mode with limits |
+| OpenRouter | `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/keys) | `nvidia/nemotron-3.5-super-vl:free` | Free models, limited requests per day |
 | OpenAI | `OPENAI_API_KEY` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | `gpt-6-luna` | Paid per token |
 | Anthropic Claude | `ANTHROPIC_API_KEY` | [platform.claude.com](https://platform.claude.com/) (API keys) | `claude-opus-5-6` | Paid per token |
 
@@ -62,9 +65,9 @@ How the provider is chosen:
 
 - Only providers whose key is set are offered; an empty key means that provider is off.
 - The **Check your logs** page has an **AI model** picker with every available provider.
-- Scripts and the MCP server use `LLM_PROVIDER` (`gemini`, `groq`, `openai` or `claude`); without it they
-  use the first available one in the order Gemini, Groq, OpenAI, Claude.
-- Change a provider's model with `GEMINI_MODEL`, `GROQ_MODEL`, `OPENAI_MODEL` or `CLAUDE_MODEL`.
+- Scripts and the MCP server use `LLM_PROVIDER` (`gemini`, `groq`, `nvidia`, `mistral`, `openrouter`, `openai` or `claude`); without it they
+  use the first available one in the order of the table above.
+- Change a provider's model with its `_MODEL` variable, such as `GEMINI_MODEL` or `OPENROUTER_MODEL`.
 
 For one command only (PowerShell): `$env:LLM_PROVIDER = "groq"; python scripts/chat.py samples/attack_scenario.log`.
 
@@ -78,6 +81,9 @@ Billing notes:
   set `CLAUDE_MODEL=claude-opus-5-5`.
 - With Claude, a declined request is retried on a fallback model chosen by the API (server-side fallbacks),
   because security logs can look like attack instructions.
+
+Free tiers can use what you send to train their models. Check the provider's terms first, and use only
+synthetic logs with a free tier if you are not sure.
 
 Privacy: only the redacted log lines of the incident you analyse, or the lines the chat looks up, are sent to
 the chosen provider. Passwords, tokens and keys are replaced before sending. Use synthetic or anonymised logs

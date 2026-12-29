@@ -58,6 +58,25 @@ def test_evidence_is_short_ends_with_the_last_line_and_hides_secrets():
     assert len(evidence) == 300
 
 
+def test_response_lists_the_planned_actions_with_a_rule_for_each_format():
+    actions = sample()["response"]["actions"]
+
+    assert [action["key"] for action in actions] == [
+        "block_ip:198.51.100.23", "lock_account:ali", "block_ip:203.0.113.7",
+    ]
+    assert actions[0]["severity"] == "critical"
+    assert actions[0]["rules"]["ufw"].endswith("\nufw insert 1 deny from 198.51.100.23")
+    assert actions[0]["rules"].keys() == {"iptables", "ufw", "nginx"}
+
+
+def test_response_never_blocks_an_internal_address():
+    line = '10.0.0.9 - - [22/Dec/2026:10:00:00 +0500] "GET /?id=1%20UNION%20SELECT%201 HTTP/1.1" 200 1 "-" "x"'
+    response = build([line])["response"]
+
+    assert response["actions"] == []
+    assert "10.0.0.9" in response["notes"][0]
+
+
 def test_website_explains_every_rule():
     guide = json.loads((ROOT / "web" / "src" / "data" / "rule-guide.json").read_text(encoding="utf-8"))
 

@@ -1,7 +1,11 @@
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
+from socanalyst.api.access import ApiKeyGuard
+from socanalyst.api.assistant import AiService, AnswerRequest, ReviewRequest
 from socanalyst.api.overview import OverviewBuilder
+from socanalyst.assistant import AlertReview, ShortAnswer
+from socanalyst.llm import ModelCatalog
 from socanalyst.pipeline import TriagePipeline
 from socanalyst.privacy import Redactor
 
@@ -36,16 +40,32 @@ class LogAnalysis:
         return self._builder.build("Uploaded log", self._pipeline.run_lines(lines))
 
 
-def create_app(analysis: LogAnalysis | None = None) -> FastAPI:
+def create_app(analysis: LogAnalysis | None = None, ai: AiService | None = None,
+               api_key: str | None = None) -> FastAPI:
     analysis = analysis or LogAnalysis(TriagePipeline(), OverviewBuilder(Redactor()))
+    ai = ai or AiService(ModelCatalog.from_environment(), Redactor())
     app = FastAPI(title="TraceWard AI API", version="1")
+    protected = APIRouter(prefix="/v1", dependencies=[Depends(ApiKeyGuard(api_key))])
 
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok"}
 
-    @app.post("/v1/analyses")
+    @protected.post("/analyses")
     async def analyse_log(request: Request) -> dict:
         return await analysis.handle(request)
 
+    @protected.get("/models")
+    def list_models() -> list[dict]:
+        return ai.models()
+
+    @protected.post("/reviews")
+    def review_alerts(request: ReviewRequest) -> AlertReview:
+        return ai.review(request)
+
+    @protected.post("/answers")
+    def answer_question(request: AnswerRequest) -> ShortAnswer:
+        return ai.answer(request)
+
+    app.include_router(protected)
     return app

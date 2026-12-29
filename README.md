@@ -25,7 +25,7 @@ MITRE ATT&CK, explains them in plain language and recommends a response. A perso
 - Correlation: alerts that share a source IP, or a sudo alert by a user who just logged in through a
   suspicious login, are joined into one incident. Each incident lists its ATT&CK tactics in kill-chain order
   and becomes CRITICAL when a high-severity alert spans three or more tactics.
-- AI analyst (Gemini, Groq, OpenAI or Claude, whichever keys are set): explains each incident in plain
+- AI analyst (Gemini, Groq, NVIDIA, Mistral, OpenRouter, OpenAI or Claude, whichever keys are set): explains each incident in plain
   language, cites MITRE ATT&CK, OWASP and response playbooks from `knowledge_docs/`, and recommends actions in priority order. Answers are validated: an
   invalid answer is retried once, references must come from the retrieved passages, a high-severity incident
   cannot be closed as a false positive by AI, and AI may lower the rule severity by one level at most.

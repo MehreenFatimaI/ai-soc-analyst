@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DASHBOARD_PATH } from "@/components/site/links";
 import { sendResetCode, setPassword } from "@/lib/auth";
 import { AuthForm } from "./auth-form";
 import { CodeForm } from "./code-form";
@@ -21,7 +22,7 @@ export function ForgotPasswordForm() {
 
   async function savePassword(values: FormData) {
     await setPassword(String(values.get("password")));
-    router.push("/analyze");
+    router.push(DASHBOARD_PATH);
   }
 
   if (isVerified) {
