@@ -4,24 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Eyebrow } from "@/components/site/eyebrow";
 import { DEMO_PATH } from "@/components/site/links";
+import { analyseLog } from "@/lib/analyse";
 import { saveAnalysis } from "@/lib/history";
-import { MAX_LOG_MEGABYTES, type Overview } from "@/lib/overview";
+import type { Overview } from "@/lib/overview";
 import { LogResult } from "./log-result";
 import { LogUpload } from "./log-upload";
 import { LoginNotice } from "./login-notice";
 import { type SaveState, SaveStatus } from "./save-status";
-
-async function analyse(file: File): Promise<Overview> {
-  if (file.size > MAX_LOG_MEGABYTES * 1024 * 1024) {
-    throw new Error(`This file is larger than ${MAX_LOG_MEGABYTES} MB. Upload a smaller part of the log.`);
-  }
-  const response = await fetch("/api/analyses", { method: "POST", body: file }).catch(() => null);
-  const result = await response?.json().catch(() => null);
-  if (!response?.ok || !result) {
-    throw new Error(result?.message ?? "The log could not be sent. Check your connection and try again.");
-  }
-  return { ...result, file_name: file.name };
-}
 
 interface ResultProps {
   overview: Overview;
@@ -83,7 +72,7 @@ export function LogAnalyzer() {
     setFile(log);
     setIsBusy(true);
     try {
-      const result = await analyse(log);
+      const result = await analyseLog(log);
       setOverview(result);
       await save(log, result);
     } catch (reason) {

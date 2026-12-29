@@ -1,7 +1,7 @@
 # Deployment
 
 The dashboard is a Streamlit app. Choose one of the options below. In every option the AI provider keys
-(`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are given as secrets or
+(see [SETUP.md](../SETUP.md)) are given as secrets or
 environment variables and never committed. Without a key the rule-based triage, guard mode and
 evaluation still work; only the AI analyst and the chat are off.
 
@@ -36,6 +36,12 @@ tests or the local knowledge base (it is rebuilt from `knowledge_docs/` on first
 2. At share.streamlit.io choose **New app**, pick the repository and branch, and set the main file to
    `scripts/dashboard.py`. Under advanced settings choose Python 3.12.
 3. Add the secrets, for example `GROQ_API_KEY = "..."`.
+
+## 4. The API behind the Next.js website
+
+`python scripts/api.py` serves log analysis and the AI models; the website reaches it through `ANALYSIS_API_URL`.
+The website lets only logged-in users use the AI models, but the API itself has no login. Keep it private to the
+website: anyone who can reach it directly can use your AI provider quota.
 
 ## Safety notes for a public deployment
 

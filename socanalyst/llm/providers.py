@@ -18,12 +18,15 @@ class Provider:
 PROVIDERS = (
     Provider("gemini", "Google Gemini", "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.5-flash-lite"),
     Provider("groq", "Groq", "GROQ_API_KEY", "GROQ_MODEL", "openai/gpt-oss-120b"),
+    Provider("nvidia", "NVIDIA", "NVIDIA_API_KEY", "NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+    Provider("mistral", "Mistral", "MISTRAL_API_KEY", "MISTRAL_MODEL", "mistral-small-latest"),
+    Provider("openrouter", "OpenRouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free"),
     Provider("openai", "OpenAI", "OPENAI_API_KEY", "OPENAI_MODEL", "gpt-6-luna"),
     Provider("claude", "Anthropic Claude", "ANTHROPIC_API_KEY", "CLAUDE_MODEL", "claude-opus-5-6"),
 )
 
-NO_KEY_MESSAGE = ("No AI provider key is set. Add GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY or "
-                  "ANTHROPIC_API_KEY to the .env file (see SETUP.md).")
+NO_KEY_MESSAGE = ("No AI provider key is set. Add a key such as GEMINI_API_KEY or GROQ_API_KEY to the .env file "
+                  "(see SETUP.md).")
 
 
 @dataclass(frozen=True)
@@ -52,10 +55,11 @@ class ModelChoice:
             from socanalyst.llm.claude_client import ClaudeClient
 
             return ClaudeClient(self.api_key, self.model)
-        from socanalyst.llm.openai_client import GROQ_BASE_URL, OpenAiCompatibleClient
+        from socanalyst.llm.openai_client import ENDPOINTS, OpenAiCompatibleClient
 
-        base_url = GROQ_BASE_URL if self.name == "groq" else None
-        return OpenAiCompatibleClient(self.api_key, self.model, self.provider.label, base_url)
+        base_url, json_options = ENDPOINTS.get(self.name, (None, None))
+        return OpenAiCompatibleClient(self.api_key, self.model, self.provider.label, base_url,
+                                      json_options=json_options)
 
 
 @dataclass(frozen=True)

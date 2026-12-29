@@ -103,3 +103,52 @@ test("deleting an account deletes its analyses", async () => {
   assert.equal((await db.query("select * from analyses")).rows.length, 0);
   await db.exec(`insert into auth.users values ('${BOB}')`);
 });
+
+const addReview = (user) =>
+  as(user, `insert into ai_reviews (analysis_id, model, review) values ('${ANALYSIS}', 'groq', '{}')`);
+
+test("an AI review is private to the owner of its analysis", async () => {
+  await addAnalysis(ALICE);
+  await assert.rejects(addReview(BOB), /row-level security/);
+  await assert.rejects(addReview(null), /permission denied/);
+  await addReview(ALICE);
+  assert.equal((await as(ALICE, "select * from ai_reviews")).rows.length, 1);
+  assert.equal((await as(BOB, "select * from ai_reviews")).rows.length, 0);
+  await assert.rejects(as(null, "select * from ai_reviews"), /permission denied/);
+  await assert.rejects(as(ALICE, `update ai_reviews set review = '{"a":1}'`), /permission denied/);
+});
+
+test("deleting an analysis deletes its AI reviews", async () => {
+  await addAnalysis(ALICE);
+  await addReview(ALICE);
+  await as(ALICE, "delete from analyses");
+  assert.equal((await db.query("select * from ai_reviews")).rows.length, 0);
+});
+
+const addDecision = (user, decision = "approved") =>
+  as(
+    user,
+    `insert into response_decisions (analysis_id, action, decision) values ('${ANALYSIS}', 'block_ip:203.0.113.7', '${decision}')`,
+  );
+
+test("a response decision is private to the owner of its analysis", async () => {
+  await addAnalysis(ALICE);
+  await assert.rejects(addDecision(BOB), /row-level security/);
+  await assert.rejects(addDecision(null), /permission denied/);
+  await assert.rejects(addDecision(ALICE, "applied"), /check constraint/);
+  await addDecision(ALICE);
+  assert.equal((await as(BOB, "select * from response_decisions")).rows.length, 0);
+  await as(BOB, "delete from response_decisions");
+  assert.equal((await as(ALICE, "select * from response_decisions")).rows.length, 1);
+  await assert.rejects(as(null, "select * from response_decisions"), /permission denied/);
+});
+
+test("a decision is changed by deleting it, and goes away with its analysis", async () => {
+  await addAnalysis(ALICE);
+  await addDecision(ALICE);
+  await assert.rejects(as(ALICE, "update response_decisions set decision = 'rejected'"), /permission denied/);
+  await as(ALICE, "delete from response_decisions");
+  await addDecision(ALICE, "rejected");
+  await as(ALICE, "delete from analyses");
+  assert.equal((await db.query("select * from response_decisions")).rows.length, 0);
+});

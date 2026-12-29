@@ -1,3 +1,4 @@
+import { saveFile } from "./download";
 import type { Overview, Severity } from "./overview";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 
@@ -89,9 +90,5 @@ export async function deleteAnalysis({ id, file_path }: AnalysisSummary) {
 export async function downloadLog({ file_name, file_path }: AnalysisSummary) {
   const { data, error } = await getSupabase().storage.from(BUCKET).download(file_path);
   if (error) throw new Error("The log could not be downloaded.");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(data);
-  link.download = file_name;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  saveFile(data, file_name);
 }

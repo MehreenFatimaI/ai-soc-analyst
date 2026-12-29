@@ -1,9 +1,12 @@
 from collections import Counter
+from collections.abc import Sequence
 from datetime import datetime
 
 from socanalyst.app.views import SUSPICIOUS, TriageView, line_span
 from socanalyst.correlation import tactic_of
 from socanalyst.detection import default_rules
+from socanalyst.guard import FORMATS, BlockPlanner, RuleExporter
+from socanalyst.intel import IpReputationChecker, ThreatIntel
 from socanalyst.models import Alert, Incident, LogEvent
 from socanalyst.pipeline import TriageResult
 from socanalyst.privacy import Redactor
@@ -18,6 +21,8 @@ class OverviewBuilder:
 
     def __init__(self, redactor: Redactor) -> None:
         self._redactor = redactor
+        self._planner = BlockPlanner(IpReputationChecker(ThreatIntel({})))
+        self._exporter = RuleExporter()
 
     def build(self, file_name: str, result: TriageResult) -> dict:
         view = TriageView(result, self._redactor)
@@ -36,6 +41,26 @@ class OverviewBuilder:
             "timeline": self._timeline(view),
             "tactics": [{"tactic": tactic, "alerts": count} for tactic, count in view.tactic_counts().items()],
             "incidents": [self._incident(incident, event_of_line) for incident in result.incidents],
+            "response": self._response(result.incidents),
+        }
+
+    def _response(self, incidents: Sequence[Incident]) -> dict:
+        """Suggested actions for a person to approve, with the rule for each format. Nothing is applied."""
+        plan = self._planner.plan(incidents)
+        return {
+            "actions": [
+                {
+                    "key": action.key,
+                    "kind": action.kind,
+                    "target": action.target,
+                    "incident_id": action.incident_id,
+                    "severity": action.severity.lower(),
+                    "reason": self._redactor.redact(action.reason),
+                    "rules": {name: self._redactor.redact(self._exporter.entry(action, name)) for name in FORMATS},
+                }
+                for action in plan.actions
+            ],
+            "notes": [self._redactor.redact(note) for note in plan.notes],
         }
 
     def _timeline(self, view: TriageView) -> list[dict]:

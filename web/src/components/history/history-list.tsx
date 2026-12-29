@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ButtonLink } from "@/components/site/button-link";
+import { DASHBOARD_ANALYZE_PATH } from "@/components/site/links";
 import { DataTable } from "@/components/ui/data-table";
 import { SeverityBadge } from "@/components/ui/severity-badge";
 import { type AnalysisSummary, HISTORY_LIMIT, listAnalyses } from "@/lib/history";
@@ -57,7 +58,7 @@ export function HistoryList() {
           <h1 className="text-3xl font-bold">History</h1>
           <p className="mt-1 text-slate">Open a file to see its graph, incidents and alerts again.</p>
         </div>
-        <ButtonLink href="/analyze">Analyze a log</ButtonLink>
+        <ButtonLink href={DASHBOARD_ANALYZE_PATH}>Analyze a log</ButtonLink>
       </header>
       {error && <LoadError message={error} onRetry={reload} />}
       {!analyses && !error && <p role="status">Loading your files</p>}

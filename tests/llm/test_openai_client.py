@@ -6,7 +6,7 @@ import pytest
 from pydantic import BaseModel
 
 from socanalyst.llm import LlmError, RateLimitError
-from socanalyst.llm.openai_client import OpenAiCompatibleClient
+from socanalyst.llm.openai_client import JSON_MODE, OpenAiCompatibleClient
 from tests.llm.sdk_fakes import Recorder, http_response
 
 
@@ -42,6 +42,18 @@ def test_generate_json_asks_for_the_schema():
     sent = create.calls[0]
     assert sent["model"] == "test-model"
     assert sent["response_format"]["json_schema"]["schema"]["required"] == ["verdict"]
+
+
+def test_json_mode_puts_the_schema_in_the_prompt():
+    create = Recorder(message('{"verdict": "x"}'))
+    sdk = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    client = OpenAiCompatibleClient("key", "test-model", "NVIDIA", client=sdk, json_options=JSON_MODE)
+
+    client.generate_json("system", "prompt", Verdict)
+
+    sent = create.calls[0]
+    assert sent["response_format"] == {"type": "json_object"}
+    assert '"verdict"' in sent["messages"][0]["content"]
 
 
 def test_chat_runs_tools_then_answers():

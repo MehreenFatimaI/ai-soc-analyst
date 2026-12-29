@@ -4,10 +4,13 @@ import os
 import sys
 
 import uvicorn
+from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from socanalyst.api.app import create_app
+from socanalyst.config import PROJECT_ROOT
 
 if __name__ == "__main__":
+    load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
     uvicorn.run(create_app(), host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))

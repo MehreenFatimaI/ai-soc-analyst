@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 
 from pydantic import BaseModel
@@ -7,12 +8,25 @@ from socanalyst.llm.tool_box import ToolBox
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
+# Not every model behind these providers accepts a JSON schema, so it goes into the prompt instead.
+# Thinking is off where a provider allows it, because it can take longer than the website waits.
+JSON_MODE = {"response_format": {"type": "json_object"}}
+NVIDIA_JSON_MODE = {**JSON_MODE, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}
+OPENROUTER_JSON_MODE = {**JSON_MODE, "extra_body": {"reasoning": {"enabled": False}}}
+
+ENDPOINTS: dict[str, tuple[str, dict | None]] = {
+    "groq": (GROQ_BASE_URL, None),
+    "nvidia": ("https://integrate.api.nvidia.com/v1", NVIDIA_JSON_MODE),
+    "mistral": ("https://api.mistral.ai/v1", JSON_MODE),
+    "openrouter": ("https://openrouter.ai/api/v1", OPENROUTER_JSON_MODE),
+}
+
 
 class OpenAiCompatibleClient:
-    """Talks to OpenAI, or to Groq through its OpenAI-compatible endpoint. The SDK retries transient errors."""
+    """Talks to OpenAI, or to a provider with an OpenAI-compatible endpoint. The SDK retries transient errors."""
 
     def __init__(self, api_key: str, model: str, provider: str = "OpenAI", base_url: str | None = None,
-                 max_tool_rounds: int = 8, client=None) -> None:
+                 max_tool_rounds: int = 8, client=None, json_options: dict | None = None) -> None:
         if client is None:
             from openai import OpenAI
 
@@ -20,13 +34,20 @@ class OpenAiCompatibleClient:
         self._client = client
         self._model = model
         self._provider = provider
+        self._json_options = json_options
         self.max_tool_rounds = max_tool_rounds
 
     def generate_json(self, system: str, prompt: str, schema: type[BaseModel]) -> str:
+        if self._json_options:
+            system += f"\n\nThe JSON schema of your answer:\n{json.dumps(schema.model_json_schema())}"
+            return self._ask_json(system, prompt, self._json_options)
         response_format = {"type": "json_schema",
                            "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema()}}
+        return self._ask_json(system, prompt, {"response_format": response_format})
+
+    def _ask_json(self, system: str, prompt: str, options: dict) -> str:
         response = self.complete([{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-                                 response_format=response_format)
+                                 **options)
         return response.choices[0].message.content or ""
 
     def start_chat(self, system: str, tools: list[Callable]) -> "OpenAiChat":

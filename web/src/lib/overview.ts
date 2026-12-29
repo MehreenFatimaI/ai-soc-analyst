@@ -35,6 +35,23 @@ export interface TimelineBar {
   suspicious: number;
 }
 
+export type RuleFormat = "iptables" | "ufw" | "nginx";
+
+export interface ResponseAction {
+  key: string;
+  kind: "block_ip" | "lock_account";
+  target: string;
+  incident_id: string;
+  severity: Severity;
+  reason: string;
+  rules: Record<RuleFormat, string>;
+}
+
+export interface ResponsePlan {
+  actions: ResponseAction[];
+  notes: string[];
+}
+
 export interface Overview {
   file_name: string;
   lines_read: number;
@@ -47,6 +64,8 @@ export interface Overview {
   timeline: TimelineBar[];
   tactics: { tactic: string; alerts: number }[];
   incidents: Incident[];
+  /** Missing in files checked before response review existed. */
+  response?: ResponsePlan;
 }
 
 export interface RuleGuide {

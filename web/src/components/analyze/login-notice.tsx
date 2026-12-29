@@ -10,7 +10,6 @@ const BENEFITS: { title: string; text: string; icon: LucideIcon; isPlanned?: boo
     title: "Ask the AI analyst",
     text: "Ask what an alert means and what to do next.",
     icon: MessageCircleQuestion,
-    isPlanned: true,
   },
   {
     title: "Track your work",

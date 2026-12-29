@@ -20,7 +20,7 @@ export function RegisterForm() {
   }
 
   if (email) {
-    return <CodeForm email={email} type="email" onResend={sendSignupCode} onVerified={() => router.push("/analyze")} />;
+    return <CodeForm email={email} type="email" onResend={sendSignupCode} onVerified={() => router.push("/dashboard/analyze")} />;
   }
   return (
     <AuthForm

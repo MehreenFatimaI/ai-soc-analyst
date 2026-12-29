@@ -8,6 +8,7 @@ import { ActivityChart } from "./activity-chart";
 import { AlertTable } from "./alert-table";
 import { IncidentList } from "./incident-list";
 import { IncidentMap } from "./incident-map";
+import { ReportHeader } from "./report-header";
 
 type SeverityFilter = Severity | "all";
 
@@ -17,25 +18,6 @@ function matchesSearch(incident: Incident, search: string): boolean {
   const alertText = incident.alerts.map((alert) => `${alert.rule_id} ${alert.title} ${alert.technique}`);
   const text = [incident.id, incidentSource(incident), ...incident.users, ...alertText].join(" ").toLowerCase();
   return text.includes(search.trim().toLowerCase());
-}
-
-function Summary({ overview }: { overview: Overview }) {
-  const facts: [string, number][] = [
-    ["Incidents", overview.incidents.length],
-    ["Alerts", overview.alert_count],
-    ["Lines read", overview.lines_read],
-    ["Unreadable lines", overview.lines_unreadable],
-  ];
-  return (
-    <dl className="flex flex-wrap gap-x-12 gap-y-5">
-      {facts.map(([label, value]) => (
-        <div key={label} className="flex flex-col-reverse">
-          <dt className="text-slate">{label}</dt>
-          <dd className="text-3xl font-semibold">{value.toLocaleString("en")}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 function IncidentDetail({ incident }: { incident: Incident }) {
@@ -75,13 +57,7 @@ export function OverviewDashboard({ overview, title, description }: OverviewDash
 
   return (
     <div className="mx-auto max-w-7xl">
-      <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-bold">{title}</h1>
-          <p className="mt-1 wrap-anywhere text-slate">{description}</p>
-        </div>
-        <Summary overview={overview} />
-      </header>
+      <ReportHeader overview={overview} title={title} description={description} />
 
       <section aria-labelledby="activity-title" className="mt-12">
         <h2 id="activity-title" className="mb-4 text-xl font-semibold">

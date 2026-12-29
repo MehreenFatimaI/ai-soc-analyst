@@ -6,7 +6,7 @@ import { NavigationList } from "./navigation-list";
 
 export function MobileHeader() {
   return (
-    <details data-surface="dark" className="bg-navy text-base text-white lg:hidden">
+    <details data-surface="dark" className="bg-navy text-base text-white lg:hidden print:hidden">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <BrandMark />
         <Wordmark />
