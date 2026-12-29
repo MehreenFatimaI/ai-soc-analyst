@@ -1,5 +1,6 @@
 import os
 from collections.abc import Callable
+from pathlib import Path
 
 from socanalyst.analyzer import AnalysisError, IncidentAnalyst
 from socanalyst.chat import LogTools
@@ -42,7 +43,7 @@ class SocTools:
         """Read one log file from list_log_files, run the detection rules on it and make it the current log.
         Returns an overview of the log."""
         path = os.path.realpath(os.path.join(self._log_dir, file_name))
-        if os.path.commonpath([path, self._log_dir]) != self._log_dir or not path.endswith(LOG_EXTENSIONS):
+        if not Path(path).is_relative_to(self._log_dir) or not path.endswith(LOG_EXTENSIONS):
             raise ValueError("Only .log or .txt files inside the server's log folder can be opened.")
         if not os.path.isfile(path):
             raise ValueError(f"No log file {file_name}. Use list_log_files to see what exists.")
@@ -97,8 +98,9 @@ class SocTools:
         }
 
     def analyse_incident(self, incident_id: str) -> dict:
-        """Ask the AI analyst (Gemini) to explain one incident of the current log. Sends the redacted log lines
-        of that incident to Gemini. Returns verdict, summary, techniques and recommended actions."""
+        """Ask the AI analyst to explain one incident of the current log. Sends the redacted log lines of that
+        incident to the configured AI provider (Gemini, Groq, OpenAI or Claude). Returns verdict, summary, techniques
+        and recommended actions."""
         if self._analyst is None:
             raise ValueError("The AI analyst is off: add an AI provider key to .env for this server.")
         result = self._require_result()
