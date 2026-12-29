@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "web/",
+      "framework": "nextjs",
+      "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "ANALYSIS_API_URL" }]
+    },
+    "api": {
+      "root": "./",
+      "framework": "fastapi",
+      "entrypoint": "socanalyst.api.hosted:app",
+      "installCommand": "uv pip install -r requirements-api.txt",
+      "functions": {
+        "socanalyst/api/hosted.py": {
+          "excludeFiles": "{web,tests,eval,docs,deploy,supabase,samples,knowledge_docs,threat_intel}/**"
+        }
+      }
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "web" } }]
+}

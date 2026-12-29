@@ -1,5 +1,5 @@
-export const API_URL =
-  process.env.ANALYSIS_API_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
+const LOCAL_API_URL = process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "";
+export const API_URL = (process.env.ANALYSIS_API_URL ?? LOCAL_API_URL).replace(/\/$/, "");
 const API_KEY = process.env.ANALYSIS_API_KEY;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;

@@ -7,11 +7,9 @@ import mobileImage from "../../../public/hero-mobile.webp";
 
 function HeroImage() {
   const alt = "Illustration of a security overview screen with sample figures";
-  const desktop = getImageProps({ src: desktopImage, alt, sizes: "(min-width: 64rem) 110vw, 220vw" }).props;
   const mobile = getImageProps({
     src: mobileImage,
     alt,
-    sizes: "100vw",
     loading: "eager",
     fetchPriority: "high",
   }).props;
@@ -20,10 +18,9 @@ function HeroImage() {
     <picture>
       <source
         media="(min-width: 40rem)"
-        srcSet={desktop.srcSet}
-        sizes={desktop.sizes}
-        width={desktop.width}
-        height={desktop.height}
+        srcSet={desktopImage.src}
+        width={desktopImage.width}
+        height={desktopImage.height}
       />
       {/* eslint-disable-next-line jsx-a11y/alt-text */}
       <img

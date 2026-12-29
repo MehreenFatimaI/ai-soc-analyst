@@ -37,22 +37,19 @@ tests or the local knowledge base (it is rebuilt from `knowledge_docs/` on first
    `scripts/dashboard.py`. Under advanced settings choose Python 3.12.
 3. Add the secrets, for example `GROQ_API_KEY = "..."`.
 
-## 4. The API behind the Next.js website (Vercel)
+## 4. The Next.js website with the API (Vercel)
 
-The website and the API are two Vercel projects made from this repository. The API needs a shared key, because
-anyone who could call it freely would use up your AI provider quota.
+One Vercel project runs both parts as [services](https://vercel.com/docs/services), described in `vercel.json`: `web`
+is public, and `api` can only be reached by `web`. Vercel gives the website the address of the API in
+`ANALYSIS_API_URL`, so do not set that variable yourself.
 
-1. Create a random key of at least 32 characters. The hosted API does not start without one.
-2. In Vercel choose **Add New > Project**, import this repository again and keep the **Root Directory** at the top of
-   the repository. Choose **FastAPI** as the framework. `pyproject.toml` sets the packages (`requirements-api.txt`)
-   and the entry point. Do not add a `vercel.json` at the top of the repository: the website's project reads it too.
-3. Add these environment variables to the new project: `ANALYSIS_API_KEY` (the key from step 1), the key of each AI
-   provider you use, and optionally its model, such as `CLAUDE_MODEL`. Then deploy.
-4. Open `/health` on the new address. It must show `{"status":"ok"}`, and `/v1/models` must ask for a key.
-5. In the website's project set `ANALYSIS_API_URL` (the new address, without a slash at the end) and the same
-   `ANALYSIS_API_KEY`. Redeploy the website.
+1. In the project's **Build and Deployment** settings leave the **Root Directory** empty.
+2. Create a random key of at least 32 characters. The hosted API does not start without one.
+3. Add these environment variables: `ANALYSIS_API_KEY` (the key from step 2), the key of each AI provider you use,
+   optionally its model, such as `CLAUDE_MODEL`, and the two Supabase values from `web/.env.example`.
+4. Deploy, then upload `samples/attack_scenario.log` on the website. It must show 9 alerts.
 
-Never give these variables a name that starts with `NEXT_PUBLIC_`, because those are visible to every visitor.
+Never give the secret keys a name that starts with `NEXT_PUBLIC_`, because those are visible to every visitor.
 On your own computer no key is needed: `python scripts/api.py` answers only that computer unless you set `HOST`.
 Set `ANALYSIS_API_KEY` too if you do.
 
