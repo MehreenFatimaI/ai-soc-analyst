@@ -1,4 +1,5 @@
 import pathlib
+from datetime import datetime
 
 from socanalyst.config import Settings
 from socanalyst.pipeline import TriagePipeline
@@ -32,3 +33,24 @@ def test_settings_read_the_environment(monkeypatch):
     choice = settings.ai.find("gemini")
     assert (choice.api_key, choice.model) == ("test-key", "gemini-test")
     assert settings.knowledge_dir.endswith("knowledge_docs")
+
+
+def test_pipeline_detects_an_attack_behind_an_escaped_quote():
+    line = r'203.0.113.7 - - [22/Dec/2026:10:00:00 +0000] "GET /?q=\" union select 1 HTTP/1.1" 200 5 "-" "Mozilla/5.0"'
+
+    result = TriagePipeline().run_lines([line])
+
+    assert result.skipped_lines == []
+    assert [alert.rule_id for alert in result.alerts] == ["D2"]
+
+
+def test_pipeline_reads_a_log_that_mixes_time_formats():
+    message = "web01 sshd[1]: Failed password for root from 198.51.100.23 port 1 ssh2"
+    year = datetime.now().year
+    lines = [f"Dec 22 10:00:0{i} {message}" for i in range(3)]
+    lines += [f"{year}-12-22T10:00:0{i}+05:00 {message}" for i in range(3, 6)]
+
+    alerts = TriagePipeline().run_lines(lines).alerts
+
+    assert [alert.rule_id for alert in alerts] == ["D1"]
+    assert (alerts[0].last_seen - alerts[0].first_seen).total_seconds() == 5

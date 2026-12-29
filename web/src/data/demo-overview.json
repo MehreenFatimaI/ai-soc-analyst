@@ -1,0 +1,268 @@
+{
+  "file_name": "attack_scenario.log",
+  "lines_read": 38,
+  "lines_unreadable": 0,
+  "log_sources": {
+    "web": 25,
+    "auth": 13
+  },
+  "rules_triggered": 9,
+  "rules_total": 11,
+  "alert_count": 9,
+  "period": {
+    "start": "2026-12-22T09:58:00",
+    "end": "2026-12-22T11:00:00"
+  },
+  "timeline": [
+    {
+      "start": "2026-12-22T09:58:00",
+      "normal": 2,
+      "suspicious": 20
+    },
+    {
+      "start": "2026-12-22T10:03:00",
+      "normal": 0,
+      "suspicious": 3
+    },
+    {
+      "start": "2026-12-22T10:08:00",
+      "normal": 0,
+      "suspicious": 12
+    },
+    {
+      "start": "2026-12-22T10:13:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:18:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:23:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:28:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:33:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:38:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:43:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:48:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:53:00",
+      "normal": 0,
+      "suspicious": 0
+    },
+    {
+      "start": "2026-12-22T10:58:00",
+      "normal": 1,
+      "suspicious": 0
+    }
+  ],
+  "tactics": [
+    {
+      "tactic": "Reconnaissance",
+      "alerts": 3
+    },
+    {
+      "tactic": "Credential Access",
+      "alerts": 1
+    },
+    {
+      "tactic": "Initial Access",
+      "alerts": 3
+    },
+    {
+      "tactic": "Privilege Escalation",
+      "alerts": 1
+    },
+    {
+      "tactic": "Persistence",
+      "alerts": 1
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-002",
+      "severity": "critical",
+      "src_ips": [
+        "198.51.100.23"
+      ],
+      "users": [
+        "ali"
+      ],
+      "tactics": [
+        "Credential Access",
+        "Initial Access",
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "first_seen": "2026-12-22T10:10:01",
+      "last_seen": "2026-12-22T10:12:10",
+      "alerts": [
+        {
+          "rule_id": "D1",
+          "title": "Brute-force login attempt",
+          "severity": "medium",
+          "technique": "T1110",
+          "tactic": "Credential Access",
+          "log_source": "auth",
+          "src_ip": "198.51.100.23",
+          "users": [
+            "ali"
+          ],
+          "lines": "26-33",
+          "reason": "8 failed logins from 198.51.100.23 against ali",
+          "first_seen": "2026-12-22T10:10:01"
+        },
+        {
+          "rule_id": "D9",
+          "title": "Login succeeded after brute force",
+          "severity": "high",
+          "technique": "T1078",
+          "tactic": "Initial Access",
+          "log_source": "auth",
+          "src_ip": "198.51.100.23",
+          "users": [
+            "ali"
+          ],
+          "lines": "26-34",
+          "reason": "Login as ali from 198.51.100.23 succeeded after 8 failed attempts",
+          "first_seen": "2026-12-22T10:10:01"
+        },
+        {
+          "rule_id": "D10",
+          "title": "Root shell opened with sudo",
+          "severity": "medium",
+          "technique": "T1548.003",
+          "tactic": "Privilege Escalation",
+          "log_source": "auth",
+          "src_ip": null,
+          "users": [
+            "ali"
+          ],
+          "lines": "35",
+          "reason": "A user opened a root shell through sudo: 1 line(s) from user ali",
+          "first_seen": "2026-12-22T10:11:30"
+        },
+        {
+          "rule_id": "D11",
+          "title": "Account created or made admin",
+          "severity": "high",
+          "technique": "T1136.001",
+          "tactic": "Persistence",
+          "log_source": "auth",
+          "src_ip": null,
+          "users": [
+            "ali"
+          ],
+          "lines": "36-37",
+          "reason": "A local account was created or added to an admin group: 2 line(s) from user ali",
+          "first_seen": "2026-12-22T10:12:02"
+        }
+      ]
+    },
+    {
+      "id": "INC-001",
+      "severity": "high",
+      "src_ips": [
+        "203.0.113.7"
+      ],
+      "users": [],
+      "tactics": [
+        "Reconnaissance",
+        "Initial Access"
+      ],
+      "first_seen": "2026-12-22T10:00:00",
+      "last_seen": "2026-12-22T10:05:15",
+      "alerts": [
+        {
+          "rule_id": "D8",
+          "title": "Web directory scanning",
+          "severity": "medium",
+          "technique": "T1595.003",
+          "tactic": "Reconnaissance",
+          "log_source": "web",
+          "src_ip": "203.0.113.7",
+          "users": [],
+          "lines": "3-22",
+          "reason": "20 requests for missing or forbidden pages from 203.0.113.7 in a short time",
+          "first_seen": "2026-12-22T10:00:00"
+        },
+        {
+          "rule_id": "D7",
+          "title": "Attack tool detected",
+          "severity": "medium",
+          "technique": "T1595.002",
+          "tactic": "Reconnaissance",
+          "log_source": "web",
+          "src_ip": "203.0.113.7",
+          "users": [],
+          "lines": "3-25",
+          "reason": "User-agent belongs to a known attack or scanning tool: 23 line(s) from 203.0.113.7",
+          "first_seen": "2026-12-22T10:00:00"
+        },
+        {
+          "rule_id": "D6",
+          "title": "Sensitive file probe",
+          "severity": "medium",
+          "technique": "T1595.003",
+          "tactic": "Reconnaissance",
+          "log_source": "web",
+          "src_ip": "203.0.113.7",
+          "users": [],
+          "lines": "7-21",
+          "reason": "Request looks for secret or configuration files: 4 line(s) from 203.0.113.7",
+          "first_seen": "2026-12-22T10:00:08"
+        },
+        {
+          "rule_id": "D2",
+          "title": "SQL injection attempt",
+          "severity": "high",
+          "technique": "T1190",
+          "tactic": "Initial Access",
+          "log_source": "web",
+          "src_ip": "203.0.113.7",
+          "users": [],
+          "lines": "23-24",
+          "reason": "SQL injection payload in the request: 2 line(s) from 203.0.113.7",
+          "first_seen": "2026-12-22T10:05:10"
+        },
+        {
+          "rule_id": "D3",
+          "title": "Path traversal attempt",
+          "severity": "high",
+          "technique": "T1190",
+          "tactic": "Initial Access",
+          "log_source": "web",
+          "src_ip": "203.0.113.7",
+          "users": [],
+          "lines": "25",
+          "reason": "Request tries to read files outside the web root: 1 line(s) from 203.0.113.7",
+          "first_seen": "2026-12-22T10:05:15"
+        }
+      ]
+    }
+  ]
+}

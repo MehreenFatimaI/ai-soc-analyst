@@ -35,6 +35,7 @@ def test_returns_assessment_with_passages():
     assert report.assessment.verdict == "true_positive"
     assert report.assessment.actions[0].priority == "immediate"
     assert [p.reference for p in report.passages] == list(REFERENCES)
+    assert ("Brute-force login attempt", "MITRE ATT&CK T1110") in report.links
 
 
 def test_looks_up_techniques_by_id_then_searches_guidance():

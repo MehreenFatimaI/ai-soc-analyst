@@ -79,3 +79,37 @@ def test_old_failures_outside_the_window_are_ignored():
     events = failed_logins(5) + [auth(6, Action.LOGIN_SUCCESS, user="ali", seconds=2 * 3600)]
 
     assert LoginAfterBruteForce(threshold=5).detect(events) == []
+
+
+def invalid_user_attempts(count: int):
+    """Each attempt as sshd logs it: an "Invalid user" line followed by a "Failed password" line."""
+    return [
+        auth(2 * i + offset, action, user="bob", seconds=i)
+        for i in range(count)
+        for offset, action in ((1, Action.INVALID_USER), (2, Action.LOGIN_FAILED))
+    ]
+
+
+def test_an_attempt_logged_on_two_lines_counts_once():
+    assert BruteForce(threshold=5).detect(invalid_user_attempts(4)) == []
+
+    alerts = BruteForce(threshold=5).detect(invalid_user_attempts(5))
+
+    assert alerts[0].reason == "5 failed logins from 198.51.100.23 against bob"
+    assert alerts[0].line_numbers == tuple(range(1, 11))
+
+
+def test_every_password_tried_for_an_invalid_user_counts():
+    events = [auth(1, Action.INVALID_USER, user="bob")]
+    events += [auth(i, Action.LOGIN_FAILED, user="bob", seconds=i) for i in range(2, 7)]
+
+    assert len(BruteForce(threshold=5).detect(events)) == 1
+    assert BruteForce(threshold=6).detect(events) == []
+
+
+def test_login_after_brute_force_counts_two_line_attempts_once():
+    login = auth(20, Action.LOGIN_SUCCESS, user="ali", seconds=30)
+
+    assert LoginAfterBruteForce(threshold=5).detect([*invalid_user_attempts(4), login]) == []
+    assert "after 5 failed attempts" in LoginAfterBruteForce(threshold=5).detect(
+        [*invalid_user_attempts(5), login])[0].reason

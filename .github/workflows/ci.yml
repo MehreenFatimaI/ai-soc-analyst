@@ -17,9 +17,24 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
-      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.detection --cov=socanalyst.correlation --cov=socanalyst.analyzer --cov=socanalyst.app --cov=socanalyst.chat --cov=socanalyst.evaluation --cov=socanalyst.intel --cov=socanalyst.guard --cov=socanalyst.mcp_server --cov=socanalyst.privacy --cov-fail-under=70
+      - run: pytest --cov=socanalyst.parsers --cov=socanalyst.detection --cov=socanalyst.correlation --cov=socanalyst.analyzer --cov=socanalyst.api --cov=socanalyst.app --cov=socanalyst.chat --cov=socanalyst.evaluation --cov=socanalyst.intel --cov=socanalyst.guard --cov=socanalyst.mcp_server --cov=socanalyst.privacy --cov-fail-under=70
       - name: Detection evaluation on the golden set (no AI)
         run: python scripts/evaluate.py
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
 
   e2e:
     runs-on: ubuntu-latest
@@ -50,6 +65,9 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,3 +75,4 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"

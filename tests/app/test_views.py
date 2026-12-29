@@ -51,6 +51,35 @@ def test_alert_rows_show_line_ranges(result, view):
     assert rows[0]["Lines"] == "26-33"
 
 
+def test_event_rows_mark_suspicious_lines(view):
+    rows = view.event_rows()
+
+    assert len(rows) == 38
+    assert (rows[0]["Finding"], rows[2]["Finding"]) == ("Normal", "Suspicious")
+    assert rows[-1]["Activity"] == "Successful login"
+    assert len(view.event_rows(limit=5)) == 5
+
+
+def test_timeline_counts_every_line_in_few_bars(view):
+    bars = view.timeline(max_bars=10)
+
+    assert sum(bar["Lines"] for bar in bars) == 38
+    assert len({bar["Start"] for bar in bars}) <= 10
+
+
+def test_top_sources_keeps_the_busiest_addresses(view):
+    assert {row["Source IP"] for row in view.top_sources(limit=2)} == {"203.0.113.7", "198.51.100.23"}
+
+
+def test_event_rows_redact_secrets():
+    secret = "ghp_" + "B" * 36
+    line = f'192.0.2.10 - - [22/Dec/2026:10:00:00 +0500] "GET /x?token={secret} HTTP/1.1" 200 1 "-" "Mozilla/5.0"'
+
+    rows = TriageView(TriagePipeline().run_lines([line]), Redactor()).event_rows()
+
+    assert secret not in rows[0]["Details"]
+
+
 def test_evidence_redacts_secrets(result):
     secret = "ghp_" + "B" * 36
     request = f"GET /x?token={secret}&id=1%27%20OR%201=1-- HTTP/1.1"

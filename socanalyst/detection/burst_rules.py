@@ -4,7 +4,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import timedelta
 
-from socanalyst.detection.base import DetectionRule
+from socanalyst.detection.base import DetectionRule, comparable_times
 from socanalyst.models import Action, Alert, LogEvent, Severity
 
 
@@ -31,11 +31,27 @@ def split_into_bursts(events: list[LogEvent], max_gap: timedelta) -> list[list[L
 def _gap(earlier: LogEvent, later: LogEvent) -> timedelta:
     if earlier.timestamp is None or later.timestamp is None:
         return timedelta(0)
-    return later.timestamp - earlier.timestamp
+    start, end = comparable_times([earlier.timestamp, later.timestamp])
+    return end - start
 
 
 def is_failed_login(event: LogEvent) -> bool:
     return event.action in (Action.LOGIN_FAILED, Action.INVALID_USER) or event.status == 401
+
+
+def count_failed_logins(events: Sequence[LogEvent]) -> int:
+    """sshd can log one attempt twice, as "Invalid user" and then "Failed password", so each such pair counts once."""
+    unmatched: Counter[tuple[str | None, str | None]] = Counter()
+    count = 0
+    for event in events:
+        attempt = (event.src_ip, event.user)
+        if event.action == Action.LOGIN_FAILED and unmatched[attempt]:
+            unmatched[attempt] -= 1
+            continue
+        if event.action == Action.INVALID_USER:
+            unmatched[attempt] += 1
+        count += 1
+    return count
 
 
 class BurstRule(DetectionRule):
@@ -49,9 +65,12 @@ class BurstRule(DetectionRule):
         alerts = []
         for group in group_by_source_ip(events, self._keep):
             for burst in split_into_bursts(group, self._max_gap):
-                if len(burst) >= self._threshold:
+                if self._count(burst) >= self._threshold:
                     alerts.append(self._alert(burst, self._describe(burst)))
         return alerts
+
+    def _count(self, burst: list[LogEvent]) -> int:
+        return len(burst)
 
     @abstractmethod
     def _keep(self, event: LogEvent) -> bool: ...
@@ -69,10 +88,13 @@ class BruteForce(BurstRule):
     def _keep(self, event: LogEvent) -> bool:
         return is_failed_login(event)
 
+    def _count(self, burst: list[LogEvent]) -> int:
+        return count_failed_logins(burst)
+
     def _describe(self, burst: list[LogEvent]) -> str:
         users = ", ".join(user for user, _ in Counter(e.user for e in burst if e.user).most_common(3))
         targets = f" against {users}" if users else ""
-        return f"{len(burst)} failed logins from {burst[0].src_ip}{targets}"
+        return f"{self._count(burst)} failed logins from {burst[0].src_ip}{targets}"
 
 
 class WebScanning(BurstRule):
@@ -106,8 +128,9 @@ class LoginAfterBruteForce(DetectionRule):
                     failures.append(event)
                     continue
                 recent = [f for f in failures if _gap(f, event) <= self._window]
-                if len(recent) >= self._threshold:
-                    reason = f"Login as {event.user} from {event.src_ip} succeeded after {len(recent)} failed attempts"
+                count = count_failed_logins(recent)
+                if count >= self._threshold:
+                    reason = f"Login as {event.user} from {event.src_ip} succeeded after {count} failed attempts"
                     alert = self._alert([*recent, event], reason)
                     alerts.append(replace(alert, users=(event.user,) if event.user else ()))
                 failures = []

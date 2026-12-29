@@ -9,5 +9,22 @@ gatherUsageStats = false
 toolbarMode = "minimal"
 
 [theme]
-base = "dark"
-primaryColor = "#4f8cff"
+base = "light"
+primaryColor = "#C9440C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F4F9"
+textColor = "#0B1F3F"
+borderColor = "#D3DBE8"
+linkColor = "#1D4480"
+baseRadius = "8px"
+metricValueFontWeight = 700
+dataframeHeaderBackgroundColor = "#E6ECF5"
+dataframeHeaderTextColor = "#0B1F3F"
+showWidgetBorder = true
+
+[theme.sidebar]
+primaryColor = "#FF8A3D"
+backgroundColor = "#0B1F3F"
+secondaryBackgroundColor = "#17335F"
+textColor = "#FFFFFF"
+borderColor = "#34527F"

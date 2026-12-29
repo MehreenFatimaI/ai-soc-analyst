@@ -1,0 +1,62 @@
+[data-testid="stMainBlockContainer"] {
+  max-width: 1200px;
+  padding: 5.5rem 2rem 2rem;
+}
+
+[data-testid="stHeader"] {
+  background: #0b1f3f;
+}
+
+[data-testid="stHeader"] a span,
+[data-testid="stHeader"] button span {
+  color: #ffffff;
+}
+
+[data-testid="stHeader"] a:hover,
+[data-testid="stHeader"] a[aria-current="page"] {
+  background: #1d4480;
+}
+
+.st-key-hero,
+.st-key-footer {
+  background: #0b1f3f;
+  border-radius: 12px;
+}
+
+.st-key-hero {
+  padding: 3rem 2.5rem;
+}
+
+.st-key-hero h1 {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  line-height: 1.1;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.st-key-hero p {
+  font-size: 1.1rem;
+  max-width: 60ch;
+}
+
+.st-key-hero h1,
+.st-key-hero p,
+.st-key-footer p,
+.st-key-footer a,
+.st-key-footer a p,
+.st-key-footer a span {
+  color: #ffffff;
+}
+
+.st-key-footer {
+  margin-top: 3rem;
+  padding: 1.75rem 2rem;
+}
+
+.st-key-footer a:hover {
+  background: #1d4480;
+}
+
+.st-key-critical [data-testid="stMetricValue"] {
+  color: #c9440c;
+}
