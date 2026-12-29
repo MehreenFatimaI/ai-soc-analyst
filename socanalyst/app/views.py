@@ -95,14 +95,19 @@ class TriageView:
             for event in self._result.events[:limit]
         ]
 
+    def time_step(self, max_bars: int = 40) -> timedelta:
+        """The smallest step that keeps a chart of the whole log readable."""
+        times = self._times()
+        span = max(times) - min(times) if times else timedelta(0)
+        return next((step for step in TIME_STEPS if span / step <= max_bars), TIME_STEPS[-1])
+
     def timeline(self, max_bars: int = 40) -> list[dict]:
-        """Log lines per time step, using the smallest step that keeps the chart readable."""
+        """Log lines per time step."""
         times = self._times()
         if not times:
             return []
         start = min(times).replace(second=0, microsecond=0)
-        span = max(times) - start
-        step = next((step for step in TIME_STEPS if span / step <= max_bars), TIME_STEPS[-1])
+        step = self.time_step(max_bars)
         counts = Counter(
             (start + (event.timestamp.replace(tzinfo=None) - start) // step * step, self._finding(event.line_number))
             for event in self._result.events if event.timestamp
