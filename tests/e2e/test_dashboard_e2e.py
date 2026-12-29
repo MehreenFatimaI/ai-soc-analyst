@@ -23,10 +23,11 @@ def dashboard(logs_page: Page) -> Page:
 
 
 def choose(page: Page, label: str, text: str) -> None:
+    expect(page.locator("[data-test-script-state=notRunning]")).to_be_visible()
     picker = page.get_by_role("combobox", name=label)
     picker.click()
     picker.fill(text)
-    picker.press("Enter")
+    page.get_by_role("option").filter(has_text=text).click()
 
 
 def metric(page: Page, label: str):
