@@ -134,6 +134,24 @@
           ],
           "lines": "26-33",
           "reason": "8 failed logins from 198.51.100.23 against ali",
+          "evidence": [
+            {
+              "line": 26,
+              "text": "Dec 22 10:10:01 web01 sshd[901]: Failed password for ali from 198.51.100.23 port 52141 ssh2"
+            },
+            {
+              "line": 27,
+              "text": "Dec 22 10:10:02 web01 sshd[902]: Failed password for ali from 198.51.100.23 port 52142 ssh2"
+            },
+            {
+              "line": 28,
+              "text": "Dec 22 10:10:03 web01 sshd[903]: Failed password for ali from 198.51.100.23 port 52143 ssh2"
+            },
+            {
+              "line": 33,
+              "text": "Dec 22 10:10:08 web01 sshd[908]: Failed password for ali from 198.51.100.23 port 52148 ssh2"
+            }
+          ],
           "first_seen": "2026-12-22T10:10:01"
         },
         {
@@ -149,6 +167,24 @@
           ],
           "lines": "26-34",
           "reason": "Login as ali from 198.51.100.23 succeeded after 8 failed attempts",
+          "evidence": [
+            {
+              "line": 26,
+              "text": "Dec 22 10:10:01 web01 sshd[901]: Failed password for ali from 198.51.100.23 port 52141 ssh2"
+            },
+            {
+              "line": 27,
+              "text": "Dec 22 10:10:02 web01 sshd[902]: Failed password for ali from 198.51.100.23 port 52142 ssh2"
+            },
+            {
+              "line": 28,
+              "text": "Dec 22 10:10:03 web01 sshd[903]: Failed password for ali from 198.51.100.23 port 52143 ssh2"
+            },
+            {
+              "line": 34,
+              "text": "Dec 22 10:10:12 web01 sshd[910]: Accepted password for ali from 198.51.100.23 port 52190 ssh2"
+            }
+          ],
           "first_seen": "2026-12-22T10:10:01"
         },
         {
@@ -164,6 +200,12 @@
           ],
           "lines": "35",
           "reason": "A user opened a root shell through sudo: 1 line(s) from user ali",
+          "evidence": [
+            {
+              "line": 35,
+              "text": "Dec 22 10:11:30 web01 sudo:      ali : TTY=pts/0 ; PWD=****REDACTED**** ; USER=root ; COMMAND=/bin/bash"
+            }
+          ],
           "first_seen": "2026-12-22T10:11:30"
         },
         {
@@ -179,6 +221,16 @@
           ],
           "lines": "36-37",
           "reason": "A local account was created or added to an admin group: 2 line(s) from user ali",
+          "evidence": [
+            {
+              "line": 36,
+              "text": "Dec 22 10:12:02 web01 sudo:      ali : TTY=pts/0 ; PWD=****REDACTED**** ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash support"
+            },
+            {
+              "line": 37,
+              "text": "Dec 22 10:12:10 web01 sudo:      ali : TTY=pts/0 ; PWD=****REDACTED**** ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo support"
+            }
+          ],
           "first_seen": "2026-12-22T10:12:02"
         }
       ]
@@ -208,6 +260,24 @@
           "users": [],
           "lines": "3-22",
           "reason": "20 requests for missing or forbidden pages from 203.0.113.7 in a short time",
+          "evidence": [
+            {
+              "line": 3,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:00 +0500] \"GET /admin HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 4,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:02 +0500] \"GET /backup HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 5,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:04 +0500] \"GET /old HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 22,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:38 +0500] \"GET /debug HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            }
+          ],
           "first_seen": "2026-12-22T10:00:00"
         },
         {
@@ -221,6 +291,24 @@
           "users": [],
           "lines": "3-25",
           "reason": "User-agent belongs to a known attack or scanning tool: 23 line(s) from 203.0.113.7",
+          "evidence": [
+            {
+              "line": 3,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:00 +0500] \"GET /admin HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 4,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:02 +0500] \"GET /backup HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 5,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:04 +0500] \"GET /old HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 25,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:05:15 +0500] \"GET /download.php?file=../../../../etc/passwd HTTP/1.1\" 200 1789 \"-\" \"sqlmap/1.8#stable (https://sqlmap.org)\""
+            }
+          ],
           "first_seen": "2026-12-22T10:00:00"
         },
         {
@@ -234,6 +322,24 @@
           "users": [],
           "lines": "7-21",
           "reason": "Request looks for secret or configuration files: 4 line(s) from 203.0.113.7",
+          "evidence": [
+            {
+              "line": 7,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:08 +0500] \"GET /.env HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 8,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:10 +0500] \"GET /.git/config HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 14,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:22 +0500] \"GET /server-status HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            },
+            {
+              "line": 21,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:00:36 +0500] \"GET /.htpasswd HTTP/1.1\" 404 153 \"-\" \"gobuster/3.6\""
+            }
+          ],
           "first_seen": "2026-12-22T10:00:08"
         },
         {
@@ -247,6 +353,16 @@
           "users": [],
           "lines": "23-24",
           "reason": "SQL injection payload in the request: 2 line(s) from 203.0.113.7",
+          "evidence": [
+            {
+              "line": 23,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:05:10 +0500] \"GET /products.php?id=1%27%20OR%201=1-- HTTP/1.1\" 500 312 \"-\" \"sqlmap/1.8#stable (https://sqlmap.org)\""
+            },
+            {
+              "line": 24,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:05:12 +0500] \"GET /products.php?id=1%20UNION%20SELECT%20username,password%20FROM%20users-- HTTP/1.1\" 200 4096 \"-\" \"sqlmap/1.8#stable (https://sqlmap.org)\""
+            }
+          ],
           "first_seen": "2026-12-22T10:05:10"
         },
         {
@@ -260,6 +376,12 @@
           "users": [],
           "lines": "25",
           "reason": "Request tries to read files outside the web root: 1 line(s) from 203.0.113.7",
+          "evidence": [
+            {
+              "line": 25,
+              "text": "203.0.113.7 - - [22/Dec/2026:10:05:15 +0500] \"GET /download.php?file=../../../../etc/passwd HTTP/1.1\" 200 1789 \"-\" \"sqlmap/1.8#stable (https://sqlmap.org)\""
+            }
+          ],
           "first_seen": "2026-12-22T10:05:15"
         }
       ]

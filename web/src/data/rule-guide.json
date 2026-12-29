@@ -1,0 +1,101 @@
+{
+  "D1": {
+    "meaning": "Someone tried many passwords in a short time. On its own, this does not mean they got in.",
+    "steps": [
+      "Check whether any login from this address succeeded.",
+      "Block the address on the firewall or with fail2ban.",
+      "Use SSH keys instead of passwords and turn on multi-factor login.",
+      "Limit how often a login can be tried."
+    ]
+  },
+  "D2": {
+    "meaning": "The request tried to slip database commands into a page address. The log shows the attempt, not whether it worked.",
+    "steps": [
+      "Look for HTTP 500 errors or unusually large responses at the same time.",
+      "Block the address at the firewall or web application firewall.",
+      "Use parameterised queries and check input in the page that was targeted.",
+      "Change the database password if data may have been read."
+    ]
+  },
+  "D3": {
+    "meaning": "The request tried to climb out of the website folder to read files elsewhere on the server.",
+    "steps": [
+      "Check the response: a 200 status means a file may have been sent.",
+      "Block the address at the firewall or web application firewall.",
+      "Allow only known file names in the page that was targeted.",
+      "Change any secret stored in a file that may have been read."
+    ]
+  },
+  "D4": {
+    "meaning": "The request tried to run a system command through a web page. If it worked, the attacker can control the server.",
+    "steps": [
+      "Look for new files, processes or outgoing connections since this time.",
+      "Block the address at the firewall or web application firewall.",
+      "Stop passing user input to system commands, and patch the application.",
+      "If a command did run, isolate the server and rebuild it from a clean image."
+    ]
+  },
+  "D5": {
+    "meaning": "The request tried to place a script in a page so that it runs in a visitor's browser.",
+    "steps": [
+      "Open the targeted page safely and check whether the script was stored.",
+      "Block the address if the attempts continue.",
+      "Escape user input before showing it, and add a content security policy.",
+      "End active sessions if visitors may have run the script."
+    ]
+  },
+  "D6": {
+    "meaning": "Someone asked for files that should never be public, such as .env, .git or backups.",
+    "steps": [
+      "Check the response: a 200 status means the file may have been sent.",
+      "Remove these files from the public folder or deny access to them.",
+      "Change every secret inside a file that was reachable.",
+      "Watch this address for follow-up attacks."
+    ]
+  },
+  "D7": {
+    "meaning": "The visitor used a known attack tool. Such tools look for weak spots automatically.",
+    "steps": [
+      "Ask whether your own team was running a security test.",
+      "Block the address if the scan was not yours.",
+      "Check the other alerts in this incident for an attempt that worked.",
+      "Keep the web server and its software up to date."
+    ]
+  },
+  "D8": {
+    "meaning": "One address asked for many pages that do not exist, which is how scanners map a website. This is common and often low risk.",
+    "steps": [
+      "Check whether any of the guessed pages answered with a 200 status.",
+      "Block the address if the scanning is aggressive.",
+      "Make sure no admin page, backup or .env file is public.",
+      "Watch this address for follow-up attacks."
+    ]
+  },
+  "D9": {
+    "meaning": "A login worked right after many failures, so the password was probably guessed. Treat the account as taken over.",
+    "steps": [
+      "Lock the account and end its active sessions now.",
+      "Reset its password and remove its SSH keys.",
+      "Review everything the account did after this login.",
+      "Restore access only with a new password and multi-factor login."
+    ]
+  },
+  "D10": {
+    "meaning": "A user opened a shell with full administrator rights. This can be normal work, or an attacker taking control.",
+    "steps": [
+      "Ask the account owner whether they did this.",
+      "If not, isolate the server and treat it as fully compromised.",
+      "Check sudoers, SSH keys, cron jobs and startup files for changes.",
+      "Allow only the sudo commands each user needs."
+    ]
+  },
+  "D11": {
+    "meaning": "A new account was created, or an account was given administrator rights. Attackers do this to be able to come back.",
+    "steps": [
+      "Ask your team whether this account is expected.",
+      "If not, remove it and take it out of the admin groups.",
+      "Check SSH keys, cron jobs and startup files for other ways back in.",
+      "If the attacker had root access, rebuild the server and change every secret on it."
+    ]
+  }
+}

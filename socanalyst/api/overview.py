@@ -4,9 +4,13 @@ from datetime import datetime
 from socanalyst.app.views import SUSPICIOUS, TriageView, line_span
 from socanalyst.correlation import tactic_of
 from socanalyst.detection import default_rules
-from socanalyst.models import Alert, Incident
+from socanalyst.models import Alert, Incident, LogEvent
 from socanalyst.pipeline import TriageResult
 from socanalyst.privacy import Redactor
+
+MAX_BARS = 400
+MAX_EVIDENCE_LINES = 4
+MAX_EVIDENCE_LENGTH = 300
 
 
 class OverviewBuilder:
@@ -19,7 +23,7 @@ class OverviewBuilder:
         view = TriageView(result, self._redactor)
         period = view.time_range()
         sources = Counter(event.source for event in result.events)
-        source_of_line = {event.line_number: event.source for event in result.events}
+        event_of_line = {event.line_number: event for event in result.events}
         return {
             "file_name": file_name,
             "lines_read": len(result.events),
@@ -31,11 +35,11 @@ class OverviewBuilder:
             "period": {"start": self._time(period[0]), "end": self._time(period[1])} if period else None,
             "timeline": self._timeline(view),
             "tactics": [{"tactic": tactic, "alerts": count} for tactic, count in view.tactic_counts().items()],
-            "incidents": [self._incident(incident, source_of_line) for incident in result.incidents],
+            "incidents": [self._incident(incident, event_of_line) for incident in result.incidents],
         }
 
     def _timeline(self, view: TriageView) -> list[dict]:
-        """One entry per time step, including quiet ones, so the time axis is to scale."""
+        """One entry per time step. Quiet steps are included unless the log spans too many of them."""
         rows = view.timeline()
         if not rows:
             return []
@@ -44,16 +48,20 @@ class OverviewBuilder:
             counts.setdefault(row["Start"], {})[row["Finding"]] = row["Lines"]
         step = view.time_step()
         bar, last = (datetime.fromisoformat(rows[i]["Start"]) for i in (0, -1))
+        if (last - bar) / step > MAX_BARS:
+            return [self._bar(start, found) for start, found in counts.items()][-MAX_BARS:]
         bars = []
         while bar <= last:
-            found = counts.get(bar.isoformat(), {})
-            suspicious = found.get(SUSPICIOUS, 0)
-            bars.append({"start": bar.isoformat(), "normal": sum(found.values()) - suspicious,
-                         "suspicious": suspicious})
+            bars.append(self._bar(bar.isoformat(), counts.get(bar.isoformat(), {})))
             bar += step
         return bars
 
-    def _incident(self, incident: Incident, source_of_line: dict[int, str]) -> dict:
+    @staticmethod
+    def _bar(start: str, found: dict[str, int]) -> dict:
+        suspicious = found.get(SUSPICIOUS, 0)
+        return {"start": start, "normal": sum(found.values()) - suspicious, "suspicious": suspicious}
+
+    def _incident(self, incident: Incident, event_of_line: dict[int, LogEvent]) -> dict:
         return {
             "id": incident.incident_id,
             "severity": incident.severity.name.lower(),
@@ -62,23 +70,33 @@ class OverviewBuilder:
             "tactics": list(incident.tactics),
             "first_seen": self._time(incident.first_seen),
             "last_seen": self._time(incident.last_seen),
-            "alerts": [self._alert(alert, source_of_line) for alert in incident.alerts],
+            "alerts": [self._alert(alert, event_of_line) for alert in incident.alerts],
         }
 
-    def _alert(self, alert: Alert, source_of_line: dict[int, str]) -> dict:
+    def _alert(self, alert: Alert, event_of_line: dict[int, LogEvent]) -> dict:
         return {
             "rule_id": alert.rule_id,
             "title": alert.title,
             "severity": alert.severity.name.lower(),
             "technique": alert.technique,
             "tactic": tactic_of(alert.technique),
-            "log_source": source_of_line[alert.line_numbers[0]],
+            "log_source": event_of_line[alert.line_numbers[0]].source,
             "src_ip": alert.src_ip,
             "users": list(alert.users),
             "lines": line_span(alert.line_numbers),
             "reason": self._redactor.redact(alert.reason),
+            "evidence": self._evidence(alert.line_numbers, event_of_line),
             "first_seen": self._time(alert.first_seen),
         }
+
+    def _evidence(self, numbers: tuple[int, ...], event_of_line: dict[int, LogEvent]) -> list[dict]:
+        """The first lines and the last one, because the last line often shows how an attack ended."""
+        if len(numbers) > MAX_EVIDENCE_LINES:
+            numbers = (*numbers[: MAX_EVIDENCE_LINES - 1], numbers[-1])
+        return [
+            {"line": number, "text": self._redactor.redact(event_of_line[number].raw)[:MAX_EVIDENCE_LENGTH]}
+            for number in numbers
+        ]
 
     @staticmethod
     def _time(value: datetime | None) -> str | None:
