@@ -43,7 +43,8 @@ def test_open_log_returns_overview(tools):
     assert tools.get_lines(1, 1)[0].startswith("line 1:")
 
 
-@pytest.mark.parametrize("name", ["../secret.log", "notes.md", "Z:/other-drive/secret.log", str(SAMPLES / "attack_scenario.log")])
+@pytest.mark.parametrize("name", ["../secret.log", "notes.md", "Z:/other-drive/secret.log",
+                                  str(SAMPLES / "attack_scenario.log")])
 def test_files_outside_the_folder_or_not_logs_are_refused(tools, name):
     with pytest.raises(ValueError, match="inside the server's log folder"):
         tools.open_log(name)
