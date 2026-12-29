@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-process.env.ANALYSIS_API_URL = "https://api.test";
+process.env.ANALYSIS_API_URL = "https://api.test/";
 process.env.ANALYSIS_API_KEY = "shared-key";
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://accounts.test";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "publishable";
