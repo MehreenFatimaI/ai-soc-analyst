@@ -1,12 +1,8 @@
-pydantic>=2.7
-google-genai>=1.0
-openai>=3.0
-anthropic>=2.20
+-r requirements-api.txt
 chromadb>=1.0
 # chromadb's built-in embedding model calls a tokenizers method removed in 0.23.
 tokenizers<0.23
 python-dotenv>=1.0
 streamlit>=1.50
-fastapi>=0.115
 uvicorn>=0.30
 mcp>=2.0

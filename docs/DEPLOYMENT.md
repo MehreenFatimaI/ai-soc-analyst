@@ -37,11 +37,23 @@ tests or the local knowledge base (it is rebuilt from `knowledge_docs/` on first
    `scripts/dashboard.py`. Under advanced settings choose Python 3.12.
 3. Add the secrets, for example `GROQ_API_KEY = "..."`.
 
-## 4. The API behind the Next.js website
+## 4. The API behind the Next.js website (Vercel)
 
-`python scripts/api.py` serves log analysis and the AI models; the website reaches it through `ANALYSIS_API_URL`.
-The website lets only logged-in users use the AI models, but the API itself has no login. Keep it private to the
-website: anyone who can reach it directly can use your AI provider quota.
+The website and the API are two Vercel projects made from this repository. The API needs a shared key, because
+anyone who could call it freely would use up your AI provider quota.
+
+1. Create a random key of at least 32 characters. The hosted API does not start without one.
+2. In Vercel choose **Add New > Project**, import this repository again and keep the **Root Directory** at the top of
+   the repository. `vercel.json` sets the framework, the packages (`requirements-api.txt`) and the entry point.
+3. Add these environment variables to the new project: `ANALYSIS_API_KEY` (the key from step 1), the key of each AI
+   provider you use, and optionally its model, such as `CLAUDE_MODEL`. Then deploy.
+4. Open `/health` on the new address. It must show `{"status":"ok"}`, and `/v1/models` must ask for a key.
+5. In the website's project set `ANALYSIS_API_URL` (the new address, without a slash at the end) and the same
+   `ANALYSIS_API_KEY`. Redeploy the website.
+
+Never give these variables a name that starts with `NEXT_PUBLIC_`, because those are visible to every visitor.
+On your own computer no key is needed: `python scripts/api.py` answers only that computer unless you set `HOST`.
+Set `ANALYSIS_API_KEY` too if you do.
 
 ## Safety notes for a public deployment
 

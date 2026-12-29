@@ -1,7 +1,9 @@
-const API_URL = process.env.ANALYSIS_API_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
+export const API_URL =
+  process.env.ANALYSIS_API_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
+const API_KEY = process.env.ANALYSIS_API_KEY;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const TIMEOUT_MS = 50_000;
+export const TIMEOUT_MS = 50_000;
 const MAX_BODY_CHARS = 200_000;
 
 const MESSAGES: Record<number, string> = {
@@ -9,7 +11,12 @@ const MESSAGES: Record<number, string> = {
   429: "This AI model has reached its limit. Wait a minute or choose another model.",
 };
 
-function failure(status: number, message: string) {
+/** The key that proves to the Python API that a request comes from this website. */
+export function apiHeaders(): Record<string, string> {
+  return API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {};
+}
+
+export function failure(status: number, message: string) {
   return Response.json({ message }, { status });
 }
 
@@ -34,7 +41,7 @@ export async function forwardToAi(request: Request, path: string): Promise<Respo
     const response = await fetch(`${API_URL}${path}`, {
       method: request.method,
       body,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...apiHeaders(), "Content-Type": "application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

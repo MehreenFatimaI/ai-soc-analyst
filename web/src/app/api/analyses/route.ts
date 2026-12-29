@@ -1,16 +1,10 @@
+import { API_URL, apiHeaders, failure, TIMEOUT_MS } from "@/lib/analysis-api";
 import { MAX_LOG_MEGABYTES } from "@/lib/overview";
-
-const API_URL = process.env.ANALYSIS_API_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
-const TIMEOUT_MS = 50_000;
 
 const MESSAGES: Record<number, string> = {
   413: `This file is larger than ${MAX_LOG_MEGABYTES} MB. Upload a smaller part of the log.`,
   422: "No line in this file could be read. Upload an Nginx or Apache access log, or a Linux auth.log.",
 };
-
-function failure(status: number, message: string) {
-  return Response.json({ message }, { status });
-}
 
 export async function POST(request: Request) {
   if (!API_URL) {
@@ -22,6 +16,7 @@ export async function POST(request: Request) {
     const response = await fetch(`${API_URL}/v1/analyses`, {
       method: "POST",
       body: log,
+      headers: apiHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
