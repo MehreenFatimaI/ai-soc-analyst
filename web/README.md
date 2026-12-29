@@ -10,8 +10,15 @@ npm run typecheck
 npm run build
 ```
 
-- `src/app`: routes. `(workspace)` holds the pages that share the sidebar.
-- `src/components`: `shell` (navigation), `ui` (shared parts), `overview` (dashboard).
-- `src/lib/overview.ts`: data types and `getOverview()`, the one place that will call the API.
+- `src/app`: routes. `(site)` holds the public pages, `(auth)` login and registration,
+  `(workspace)` the pages that share the sidebar.
+- `src/components`: `site` and `home` (public pages), `shell` (navigation), `ui` (shared parts), `overview` (dashboard),
+  `analyze` (log upload and its result).
+- `src/app/api/analyses`: passes an uploaded log to the Python API. Start that API from the repository root with
+  `python scripts/api.py`. Outside development, set `ANALYSIS_API_URL` to its address; without it, upload is off.
+- `src/lib/auth.ts`: accounts through Supabase. Copy `.env.example` to `.env.local` and fill in the project address and
+  publishable key. The "Confirm signup" and "Reset password" email templates must contain `{{ .Token }}`, because the
+  website asks for that code.
+- `src/lib/overview.ts`: data types and `getOverview()`, the data of the live demo.
 - `src/data/demo-overview.json`: real engine output for a synthetic sample. Refresh it from the repository root with
   `python scripts/export_overview.py samples/attack_scenario.log web/src/data/demo-overview.json`.

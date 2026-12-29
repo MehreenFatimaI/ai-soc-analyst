@@ -1,4 +1,5 @@
 import demoOverview from "@/data/demo-overview.json";
+import ruleGuide from "@/data/rule-guide.json";
 
 export type Severity = "low" | "medium" | "high" | "critical";
 
@@ -13,6 +14,7 @@ export interface Alert {
   users: string[];
   lines: string;
   reason: string;
+  evidence: { line: number; text: string }[];
   first_seen: string | null;
 }
 
@@ -47,8 +49,25 @@ export interface Overview {
   incidents: Incident[];
 }
 
+export interface RuleGuide {
+  meaning: string;
+  steps: string[];
+}
+
+export const MAX_LOG_MEGABYTES = 4;
+
 export function getOverview(): Overview {
   return demoOverview as Overview;
+}
+
+export function getRuleGuide(ruleId: string): RuleGuide | undefined {
+  return (ruleGuide as Record<string, RuleGuide>)[ruleId];
+}
+
+const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
+
+export function mostSevereAlert(incident: Incident): Alert {
+  return SEVERITY_ORDER.flatMap((severity) => incident.alerts.filter((alert) => alert.severity === severity))[0];
 }
 
 export function clockTime(timestamp: string | null): string {

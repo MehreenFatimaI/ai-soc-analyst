@@ -1,18 +1,24 @@
+import Link from "next/link";
+import { AccountMenu } from "@/components/auth/account-menu";
 import { BrandMark, Wordmark } from "./brand";
 import { NavigationList } from "./navigation-list";
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-17 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-panel/60 p-3 md:flex 2xl:w-60">
-      <div className="flex h-10 items-center gap-3 px-2">
+    <aside
+      data-surface="dark"
+      className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-navy px-4 py-6 text-base text-white lg:flex"
+    >
+      <Link href="/" className="mb-8 flex items-center gap-3 rounded-lg px-3">
         <BrandMark />
-        <span className="sr-only 2xl:not-sr-only">
-          <Wordmark />
-        </span>
-      </div>
+        <Wordmark />
+      </Link>
       <nav aria-label="Workspace">
-        <NavigationList compact />
+        <NavigationList />
       </nav>
+      <div className="mt-auto border-t border-white/15 px-3 pt-5">
+        <AccountMenu />
+      </div>
     </aside>
   );
 }

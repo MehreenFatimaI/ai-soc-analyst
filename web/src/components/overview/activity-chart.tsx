@@ -1,27 +1,50 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { clockTime, type TimelineBar } from "@/lib/overview";
 
 const AXIS_TICK = { fill: "var(--color-muted)", fontSize: 11 };
-const BAR = { radius: [4, 4, 0, 0] as [number, number, number, number], maxBarSize: 24, isAnimationActive: false };
+const AREA = {
+  type: "monotone",
+  strokeWidth: 2,
+  fillOpacity: 0.16,
+  activeDot: { r: 5 },
+  isAnimationActive: false,
+} as const;
+const MAX_DOTS = 60;
 
-export function ActivityChart({ timeline }: { timeline: TimelineBar[] }) {
+interface ActivityChartProps {
+  timeline: TimelineBar[];
+  className?: string;
+}
+
+export function ActivityChart({ timeline, className = "h-52" }: ActivityChartProps) {
   if (!timeline.length) {
     return <p className="py-6 text-center text-muted">The log has no readable times.</p>;
   }
+  const dot = timeline.length <= MAX_DOTS && { r: 3, fillOpacity: 1 };
   return (
     <>
-      <div className="h-52">
+      <div className={className}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 208 }}>
-          <BarChart data={timeline} barGap={2} margin={{ top: 4, right: 0, bottom: 0, left: -28 }}>
+          <AreaChart data={timeline} margin={{ top: 4, right: 8, bottom: 0, left: -28 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
-            <XAxis dataKey="start" tickFormatter={clockTime} tick={AXIS_TICK} tickLine={false} stroke="var(--color-line)" />
+            <XAxis
+              dataKey="start"
+              tickFormatter={clockTime}
+              tick={AXIS_TICK}
+              tickLine={false}
+              stroke="var(--color-line)"
+            />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <Tooltip
               labelFormatter={(start) => `From ${clockTime(String(start))}`}
-              cursor={{ fill: "var(--color-raised)" }}
-              contentStyle={{ background: "var(--color-raised)", border: "1px solid var(--color-line)", borderRadius: 8 }}
+              cursor={{ stroke: "var(--color-muted)" }}
+              contentStyle={{
+                background: "var(--color-raised)",
+                border: "1px solid var(--color-line)",
+                borderRadius: 8,
+              }}
               itemStyle={{ color: "var(--color-ink)" }}
             />
             <Legend
@@ -32,9 +55,23 @@ export function ActivityChart({ timeline }: { timeline: TimelineBar[] }) {
               wrapperStyle={{ left: 0, paddingBottom: 8 }}
               formatter={(name) => <span className="text-xs text-muted">{name}</span>}
             />
-            <Bar dataKey="normal" name="Normal" fill="var(--color-chart-normal)" {...BAR} />
-            <Bar dataKey="suspicious" name="Suspicious" fill="var(--color-chart-suspicious)" {...BAR} />
-          </BarChart>
+            <Area
+              dataKey="normal"
+              name="Normal"
+              stroke="var(--color-chart-normal)"
+              fill="var(--color-chart-normal)"
+              dot={dot}
+              {...AREA}
+            />
+            <Area
+              dataKey="suspicious"
+              name="Suspicious"
+              stroke="var(--color-chart-suspicious)"
+              fill="var(--color-chart-suspicious)"
+              dot={dot}
+              {...AREA}
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
       <details className="mt-3 text-xs text-muted">
