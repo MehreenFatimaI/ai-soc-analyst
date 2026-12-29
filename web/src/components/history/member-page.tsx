@@ -3,8 +3,13 @@
 import { ButtonLink } from "@/components/site/button-link";
 import { useUser } from "@/lib/auth";
 
+interface MemberPageProps {
+  title?: string;
+  children: React.ReactNode;
+}
+
 /** Shows its content to logged-in users only. */
-export function MemberPage({ children }: { children: React.ReactNode }) {
+export function MemberPage({ title = "Log in to see your history", children }: MemberPageProps) {
   const user = useUser();
 
   if (user === undefined) {
@@ -13,7 +18,7 @@ export function MemberPage({ children }: { children: React.ReactNode }) {
   if (!user) {
     return (
       <div className="max-w-xl py-10">
-        <h1 className="text-3xl font-bold">Log in to see your history</h1>
+        <h1 className="text-3xl font-bold">{title}</h1>
         <p className="mt-3 mb-6 text-slate">
           Logs you check while logged in are saved here, so you can open their results again.
         </p>

@@ -1,4 +1,5 @@
 import {
+  CircleArrowRight,
   FileText,
   History,
   House,
@@ -19,9 +20,10 @@ interface NavigationItem extends PlannedItem {
 }
 
 export const NAVIGATION: NavigationItem[] = [
-  { label: "Overview", icon: LayoutDashboard, href: "/overview" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { label: "Analyze logs", icon: Upload, href: "/analyze" },
   { label: "History", icon: History, href: "/history" },
+  { label: "Live demo", icon: CircleArrowRight, href: "/overview" },
   { label: "Website", icon: House, href: "/" },
 ];
 

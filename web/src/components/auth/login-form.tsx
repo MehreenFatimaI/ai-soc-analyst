@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DASHBOARD_PATH } from "@/components/site/links";
 import { isUnconfirmed, logIn, sendSignupCode } from "@/lib/auth";
 import { AuthForm } from "./auth-form";
 import { CodeForm } from "./code-form";
@@ -11,7 +12,7 @@ import { EmailField, PasswordField } from "./fields";
 export function LoginForm() {
   const router = useRouter();
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string>();
-  const openApp = () => router.push("/analyze");
+  const openApp = () => router.push(DASHBOARD_PATH);
 
   async function submit(values: FormData) {
     const email = String(values.get("email"));

@@ -22,6 +22,7 @@ npm run build
   website asks for that code.
 - `src/lib/history.ts`: saved logs and results. The tables, the private `logs` bucket and their access rules are in
   `../supabase/migrations`. Run those files once, in order, in the SQL editor of the Supabase project.
+- `src/app/(workspace)/dashboard`: the saved results of the logged-in user, newest first. `/overview` stays the public demo.
 - `src/lib/overview.ts`: data types and `getOverview()`, the data of the live demo.
 - `src/data/demo-overview.json`: real engine output for a synthetic sample. Refresh it from the repository root with
   `python scripts/export_overview.py samples/attack_scenario.log web/src/data/demo-overview.json`.

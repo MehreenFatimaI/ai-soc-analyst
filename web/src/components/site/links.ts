@@ -1,6 +1,7 @@
 export const REPOSITORY_URL = "https://github.com/MehreenFatimaI/ai-soc-analyst";
 export const CONTACT_URL = `${REPOSITORY_URL}/issues/new`;
 export const DEMO_PATH = "/overview";
+export const DASHBOARD_PATH = "/dashboard";
 export const ANALYZE_PATH = "/analyze";
 
 export interface HeaderLink {

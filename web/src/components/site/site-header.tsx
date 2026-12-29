@@ -11,7 +11,7 @@ function UtilityBar() {
     <div data-surface="dark" className="bg-navy text-white">
       <ul className="site-container flex h-10 items-center justify-end gap-5 sm:gap-10">
         <li className="min-w-0">
-          <AccountMenu hasHistoryLink />
+          <AccountMenu hasDashboardLink />
         </li>
         <li>
           <Link href={DEMO_PATH} className="flex items-center gap-2 rounded-md hover:text-cyan">
